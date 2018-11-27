@@ -9,14 +9,15 @@ const mapStateToProps = state => ({
   ...state
 });
 
-// Allow react component to dispatch actions
-const mapDispatchToProps = dispatch => ({
-  sampleAction: () => dispatch(sampleAction())
-});
+const mapDispatchToProps = dispatch => {
+  return {
+    sampleAction: text => dispatch(sampleAction(text))
+  };
+};
 
 class App extends Component {
   sampleAction = event => {
-    this.props.sampleAction();
+    this.props.sampleAction("Hello world");
   };
 
   render() {
