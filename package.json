@@ -26,7 +26,9 @@
     "eject": "react-scripts eject",
     "electron-dev": "concurrently \"BROWSER=none yarn start\" \"wait-on http://localhost:3000 && electron .\"",
     "electron-pack": "build -c.extraMetadata.main=build/electron.js",
-    "preelectron-pack": "yarn build"
+    "preelectron-pack": "yarn build",
+    "extract:messages": "cross-env react-intl-cra 'src/**/*.{js,jsx}' -o src/i18n/messages/messages.json",
+    "manage:translations": "node ./src/translationRunner.js"
   },
   "eslintConfig": {
     "extends": "react-app"
@@ -45,6 +47,8 @@
     "eslint-config-react-app": "^3.0.5",
     "eslint-plugin-prettier": "^3.0.0",
     "prettier": "^1.15.2",
+    "react-intl-cra": "^0.3.3",
+    "react-intl-translations-manager": "^5.0.3",
     "redux-mock-store": "^1.5.3",
     "wait-on": "^3.2.0"
   }
