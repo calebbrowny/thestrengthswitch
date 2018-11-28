@@ -5,6 +5,7 @@ import { Provider } from "react-redux";
 import configureStore from "./store";
 import "./App.css";
 import SampleComponent from "./components/SampleComponent";
+import { BrowserRouter as Router, Route, Switch, Link } from "react-router-dom";
 
 class App extends Component {
   render() {
@@ -14,7 +15,17 @@ class App extends Component {
       // Because the Provider wraps the whole App here, the store is global state.
       <div>
         <Provider store={configureStore()}>
-          <SampleComponent />
+          <Router>
+            <Switch>
+              <Route
+                path="/test"
+                component={() => {
+                  return <Link to="/">Go Back</Link>;
+                }}
+              />
+              <Route path="/" component={SampleComponent} />
+            </Switch>
+          </Router>
         </Provider>
       </div>
     );

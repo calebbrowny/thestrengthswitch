@@ -3,6 +3,7 @@
 import React from "react";
 import { connect } from "react-redux";
 import { sampleAction } from "../actions/sampleAction";
+import { Link } from "react-router-dom";
 
 // Allows react component to subscribe to redux state updates
 const mapStateToProps = state => ({
@@ -25,6 +26,7 @@ class SampleComponent extends React.Component {
     return (
       <div>
         <button onClick={this.sayHello}>Say Hello</button>
+        <Link to="/test">Go to second page</Link>
         <div>{result}</div>
       </div>
     );
