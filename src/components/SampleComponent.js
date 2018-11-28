@@ -4,6 +4,7 @@ import React from "react";
 import { connect } from "react-redux";
 import { sampleAction } from "../actions/sampleAction";
 import { Link } from "react-router-dom";
+import PropTypes from "prop-types";
 
 // Allows react component to subscribe to redux state updates
 const mapStateToProps = state => ({
@@ -32,6 +33,13 @@ class SampleComponent extends React.Component {
     );
   }
 }
+
+SampleComponent.propTypes = {
+  sampleAction: PropTypes.func,
+  sampleReducer: PropTypes.shape({
+    result: PropTypes.string
+  })
+};
 
 export default connect(
   mapStateToProps,
