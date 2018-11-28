@@ -10,6 +10,8 @@ import { addLocaleData } from "react-intl";
 import esLocaleData from "react-intl/locale-data/es";
 import OpenLifterIntlProvider from "./components/OpenLifterIntlProvider";
 
+addLocaleData(esLocaleData);
+
 class App extends Component {
   render() {
     return (

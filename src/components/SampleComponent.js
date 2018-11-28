@@ -5,7 +5,7 @@ import { connect } from "react-redux";
 import { sampleAction } from "../actions/sampleAction";
 import { Link } from "react-router-dom";
 import PropTypes from "prop-types";
-import FormattedMessage from "react-intl";
+import { FormattedMessage } from "react-intl";
 
 // Allows react component to subscribe to redux state updates
 const mapStateToProps = state => ({
