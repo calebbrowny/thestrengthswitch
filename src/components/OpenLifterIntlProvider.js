@@ -5,10 +5,13 @@ import translations from "../i18n/locales";
 
 class OpenLifterIntlProvider extends React.Component {
   render() {
-    // TODO: Get locale and messages dynamically from somewhere
+    // TODO: Get locale dynamically from somewhere, like a language dropdown that sets a cookie
     const loc = "en";
+    // Load our translations from the json files
     const messages = translations[loc];
     return (
+      // This is going to wrap any children passed to this component with an IntlProvider
+      // This will put translations of all of our child components in our app
       <IntlProvider locale={loc} key={loc} messages={messages}>
         {this.props.children}
       </IntlProvider>
