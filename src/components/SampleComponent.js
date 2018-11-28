@@ -18,11 +18,14 @@ const mapDispatchToProps = dispatch => {
 };
 
 class SampleComponent extends React.Component {
+  // Call the sample action with a hardcoded
   sayHello = event => {
     this.props.sampleAction("Hello world");
   };
 
   render() {
+    // Result will be the string result from the reducer, which gets its payload from calls to sampleAction
+    // Link allows us to go to another page, which will render a different component because of our Route defined in App.js
     const { result } = this.props.sampleReducer;
     return (
       <div>
@@ -34,6 +37,8 @@ class SampleComponent extends React.Component {
   }
 }
 
+// Prop Types let us specify the type of the props given to the component.
+// Specifying the prop types is a good practice and any missing ones will actually cause a linting failure.
 SampleComponent.propTypes = {
   sampleAction: PropTypes.func,
   sampleReducer: PropTypes.shape({

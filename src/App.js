@@ -13,6 +13,10 @@ class App extends Component {
       // Provider is a React component from the react-redux library.
       // Its purpose is to "provide" the given store to its child components.
       // Because the Provider wraps the whole App here, the store is global state.
+      //
+      // Switch iterates over its children (Routes) and renders the first one that matches the current path name
+      //
+      // Route takes a path and a component, and renders the given component if the current path matches the specified path.
       <div>
         <Provider store={configureStore()}>
           <Router>
