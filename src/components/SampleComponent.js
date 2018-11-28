@@ -16,15 +16,16 @@ const mapDispatchToProps = dispatch => {
 };
 
 class SampleComponent extends React.Component {
-  sampleAction = event => {
+  sayHello = event => {
     this.props.sampleAction("Hello world");
   };
 
   render() {
+    const { result } = this.props.sampleReducer;
     return (
       <div>
-        <pre>{JSON.stringify(this.props)}</pre>
-        <button onClick={this.sampleAction}>Testing Redux</button>
+        <button onClick={this.sayHello}>Say Hello</button>
+        <div>{result}</div>
       </div>
     );
   }
