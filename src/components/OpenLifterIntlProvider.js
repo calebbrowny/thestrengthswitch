@@ -6,8 +6,6 @@ import translations from "../translations/locales";
 
 class OpenLifterIntlProvider extends React.Component {
   render() {
-    // TODO: Get locale dynamically from somewhere, like a language dropdown that sets a cookie
-
     const { lang } = this.props.languageReducer;
     // Load our translations from the json files
     const messages = translations[lang];

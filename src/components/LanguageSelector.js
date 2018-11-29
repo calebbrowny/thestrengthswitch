@@ -25,29 +25,24 @@ const languages = [
 ];
 
 class LanguageSelector extends React.Component {
-  // Default selectedLanguage to en
-  // Eventually I think we can remove this component state entirely and just use redux?
-  state = {
-    selectedLanguage: languages[0]
-  };
-  // Set the selected language (for display) and call the changeLanguage reducer
-  handleChange = selectedLanguage => {
-    this.setState({ selectedLanguage });
-    this.props.changeLanguage(selectedLanguage);
-  };
+  selectedLanguage = languages.find(lang => {
+    return lang.value === this.props.languageReducer.lang;
+  });
   render() {
-    const { selectedLanguage } = this.state;
     return (
       <div>
         <div>Select a language:</div>
-        <Select value={selectedLanguage} onChange={this.handleChange} options={languages} />
+        <Select value={this.selectedLanguage} onChange={this.props.changeLanguage} options={languages} />
       </div>
     );
   }
 }
 
 LanguageSelector.propTypes = {
-  changeLanguage: PropTypes.func
+  changeLanguage: PropTypes.func,
+  languageReducer: PropTypes.shape({
+    lang: PropTypes.string
+  })
 };
 
 export default connect(
