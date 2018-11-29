@@ -36,6 +36,8 @@ class SampleComponent extends React.Component {
         <Link to="/test">Go to second page</Link>
         <div>{result}</div>
         <FormattedMessage id="SampleComponent.sampleTranslation" defaultMessage="English" />
+        <div>The current selected language is stored in redux state as:</div>
+        <div>{this.props.languageReducer.lang}</div>
       </div>
     );
   }
@@ -47,7 +49,8 @@ SampleComponent.propTypes = {
   sampleAction: PropTypes.func,
   sampleReducer: PropTypes.shape({
     result: PropTypes.string
-  })
+  }),
+  store: PropTypes.object.isRequired
 };
 
 export default connect(
