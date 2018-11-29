@@ -50,7 +50,9 @@ SampleComponent.propTypes = {
   sampleReducer: PropTypes.shape({
     result: PropTypes.string
   }),
-  store: PropTypes.object.isRequired
+  languageReducer: PropTypes.shape({
+    lang: PropTypes.string
+  })
 };
 
 export default connect(
