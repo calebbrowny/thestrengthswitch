@@ -5,11 +5,12 @@ import { Provider } from "react-redux";
 import configureStore from "./store";
 import "./App.css";
 import SampleComponent from "./components/SampleComponent";
-import { BrowserRouter as Router, Route, Switch, Link } from "react-router-dom";
+import { BrowserRouter as Router, Route, Switch } from "react-router-dom";
 import { addLocaleData } from "react-intl";
 import es from "react-intl/locale-data/es";
 import eo from "react-intl/locale-data/eo";
 import OpenLifterIntlProvider from "./components/OpenLifterIntlProvider";
+import MeetConfigurationContainer from "./containers/MeetConfigurationContainer";
 
 addLocaleData([...es, ...eo]);
 
@@ -28,12 +29,7 @@ class App extends Component {
           <OpenLifterIntlProvider>
             <Router>
               <Switch>
-                <Route
-                  path="/test"
-                  component={() => {
-                    return <Link to="/">Go Back</Link>;
-                  }}
-                />
+                <Route path="/configure-meet" component={MeetConfigurationContainer} />
                 <Route path="/" component={SampleComponent} />
               </Switch>
             </Router>
