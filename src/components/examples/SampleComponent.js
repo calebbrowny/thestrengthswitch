@@ -2,7 +2,7 @@
 
 import React from "react";
 import { connect } from "react-redux";
-import { sampleAction } from "../actions/sampleAction";
+import { sampleAction } from "../../actions/sampleAction";
 import PropTypes from "prop-types";
 import { FormattedMessage } from "react-intl";
 

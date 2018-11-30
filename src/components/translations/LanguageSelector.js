@@ -3,7 +3,7 @@
 import React from "react";
 import { connect } from "react-redux";
 import PropTypes from "prop-types";
-import { changeLanguage } from "../actions/languageActions";
+import { changeLanguage } from "../../actions/languageActions";
 import Select from "react-select";
 import styled from "styled-components";
 

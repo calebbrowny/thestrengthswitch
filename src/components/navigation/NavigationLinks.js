@@ -3,7 +3,7 @@
 import React from "react";
 import styled from "styled-components";
 import { Link } from "react-router-dom";
-import LanguageSelector from "./LanguageSelector";
+import LanguageSelector from "../translations/LanguageSelector";
 
 const NavbarHolder = styled.div.attrs({
   id: "navbarSupportedContent"
@@ -15,12 +15,11 @@ const NavbarHolder = styled.div.attrs({
 const Navbar = styled.ul.attrs({
   className: "navbar-nav mr-auto"
 })`
-  height: 60px;
+  padding-left: 0px;
 `;
 
 const NavLink = styled(Link).attrs({ className: "nav-link" })`
   font-size: 1.125rem !important;
-  height: 100%;
   padding: 1rem !important;
   text-decoration: none !important;
   color: black;
@@ -30,8 +29,9 @@ const NavigationLinks = () => {
   return (
     <NavbarHolder>
       <Navbar>
-        <NavLink to="/">OpenLifter Logo</NavLink>
+        <NavLink to="/">Home</NavLink>
         <NavLink to="/configure-meet">Meet Configuration</NavLink>
+        <NavLink to="/examples">Examples</NavLink>
         <LanguageSelector />
       </Navbar>
     </NavbarHolder>
