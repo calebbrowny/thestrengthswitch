@@ -1,0 +1,39 @@
+// vim: set ts=2 sts=2 sw=2 et:
+
+import React from "react";
+import styled from "styled-components";
+import { Link } from "react-router-dom";
+
+const NavbarHolder = styled.div.attrs({
+  id: "navbarSupportedContent"
+})`
+  margin-bottom: -1rem;
+  height: 60px;
+`;
+
+const Navbar = styled.ul.attrs({
+  className: "navbar-nav mr-auto"
+})`
+  height: 60px;
+`;
+
+const NavLink = styled(Link).attrs({ className: "nav-link" })`
+  font-size: 1.125rem !important;
+  height: 100%;
+  padding: 1rem !important;
+  text-decoration: none !important;
+  color: black;
+`;
+
+const NavigationLinks = () => {
+  return (
+    <NavbarHolder>
+      <Navbar>
+        <NavLink to="/">OpenLifter Logo</NavLink>
+        <NavLink to="/configure-meet">Meet Configuration</NavLink>
+      </Navbar>
+    </NavbarHolder>
+  );
+};
+
+export default NavigationLinks;

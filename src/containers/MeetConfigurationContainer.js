@@ -4,7 +4,11 @@ import React from "react";
 
 class MeetConfigurationContainer extends React.Component {
   render() {
-    return <h1>MeetConfigurationContainer</h1>;
+    return (
+      <div>
+        <h1>MeetConfigurationContainer</h1>
+      </div>
+    );
   }
 }
 

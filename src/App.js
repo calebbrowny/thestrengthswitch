@@ -11,6 +11,7 @@ import es from "react-intl/locale-data/es";
 import eo from "react-intl/locale-data/eo";
 import OpenLifterIntlProvider from "./components/OpenLifterIntlProvider";
 import MeetConfigurationContainer from "./containers/MeetConfigurationContainer";
+import Navigation from "./components/Navigation";
 
 addLocaleData([...es, ...eo]);
 
@@ -28,10 +29,13 @@ class App extends Component {
         <Provider store={configureStore()}>
           <OpenLifterIntlProvider>
             <Router>
-              <Switch>
-                <Route path="/configure-meet" component={MeetConfigurationContainer} />
-                <Route path="/" component={SampleComponent} />
-              </Switch>
+              <div>
+                <Navigation />
+                <Switch>
+                  <Route path="/configure-meet" component={MeetConfigurationContainer} />
+                  <Route path="/" component={SampleComponent} />
+                </Switch>
+              </div>
             </Router>
           </OpenLifterIntlProvider>
         </Provider>
