@@ -3,7 +3,8 @@
 const initialState = {
   name: "",
   formula: "Wilks",
-  federation: ""
+  federation: "",
+  date: new Date()
 };
 
 export default (state = initialState, action) => {
@@ -14,6 +15,8 @@ export default (state = initialState, action) => {
       return { ...state, formula: action.formula };
     case "SET_FEDERATION":
       return { ...state, federation: action.federation };
+    case "SET_MEET_DATE":
+      return { ...state, date: action.date };
     default:
       return state;
   }
