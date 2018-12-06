@@ -56,7 +56,6 @@ class MeetName extends React.Component {
   }
 
   render() {
-    console.log(this.props);
     return (
       <FormGroup validationState={this.getValidationState()}>
         <ControlLabel>Meet Name</ControlLabel>
