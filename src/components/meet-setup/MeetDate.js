@@ -11,23 +11,15 @@ import { ControlLabel, FormGroup } from "react-bootstrap";
 
 import { setMeetDate } from "../../actions/meetSetupActions";
 
-const mapStateToProps = state => ({
-  ...state
-});
-
-const mapDispatchToProps = dispatch => {
-  return {
-    setMeetDate: date => dispatch(setMeetDate(date))
-  };
-};
-
 class MeetDate extends React.Component {
   render() {
     const { date } = this.props.meet;
     return (
       <FormGroup>
         <ControlLabel>Meet Date</ControlLabel>
-        <DatePicker selected={date} onChange={setMeetDate} />
+        <div>
+          <DatePicker selected={date} onChange={this.props.setMeetDate} />
+        </div>
       </FormGroup>
     );
   }
@@ -39,6 +31,16 @@ MeetDate.propTypes = {
     date: PropTypes.instanceOf(Date).isRequired
   }).isRequired,
   setMeetDate: PropTypes.func.isRequired
+};
+
+const mapStateToProps = state => ({
+  ...state
+});
+
+const mapDispatchToProps = dispatch => {
+  return {
+    setMeetDate: date => dispatch(setMeetDate(date))
+  };
 };
 
 export default connect(
