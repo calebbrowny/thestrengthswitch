@@ -9,17 +9,11 @@ const initialState = {
 export default (state = initialState, action) => {
   switch (action.type) {
     case "SET_MEET_NAME":
-      return Object.assign({}, state, {
-        name: action.name
-      });
+      return { ...state, name: action.name };
     case "SET_FORMULA":
-      return Object.assign({}, state, {
-        formula: action.formula
-      });
+      return { ...state, formula: action.formula };
     case "SET_FEDERATION":
-      return Object.assign({}, state, {
-        federation: action.federation
-      });
+      return { ...state, federation: action.federation };
     default:
       return state;
   }
