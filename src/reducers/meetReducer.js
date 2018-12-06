@@ -4,8 +4,13 @@ const initialState = {
   name: "",
   formula: "Wilks",
   federation: "",
-  date: new Date()
+  date: new Date(),
+  dateString: getDateString(new Date())
 };
+
+function getDateString(dateTime) {
+  return [dateTime.getFullYear(), dateTime.getMonth() + 1, dateTime.getDate()].join("/");
+}
 
 export default (state = initialState, action) => {
   switch (action.type) {
@@ -16,7 +21,7 @@ export default (state = initialState, action) => {
     case "SET_FEDERATION":
       return { ...state, federation: action.federation };
     case "SET_MEET_DATE":
-      return { ...state, date: action.date };
+      return { ...state, date: action.date, dateString: getDateString(action.date) };
     default:
       return state;
   }
