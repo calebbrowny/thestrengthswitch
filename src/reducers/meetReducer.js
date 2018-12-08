@@ -24,7 +24,7 @@ export default (state = initialState, action) => {
     case "SET_MEET_DATE":
       return { ...state, date: action.date, dateString: getDateString(action.date) };
     case "SET_LENGTH_DAYS":
-      return { ...state, lengthDays: action.length };
+      return { ...state, lengthDays: Number(action.length) };
     default:
       return state;
   }
