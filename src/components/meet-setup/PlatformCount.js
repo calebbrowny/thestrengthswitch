@@ -6,7 +6,7 @@ import PropTypes from "prop-types";
 
 import { ControlLabel, FormGroup, FormControl } from "react-bootstrap";
 
-import { setPlatformsOnDay } from "../../actions/meetSetupActions";
+import { setPlatformsOnDays } from "../../actions/meetSetupActions";
 
 class PlatformCount extends React.Component {
   constructor() {
@@ -14,21 +14,16 @@ class PlatformCount extends React.Component {
     this.handleChange = this.handleChange.bind(this);
   }
   handleChange(event) {
-    const { day } = this.props;
-    this.props.setPlatformsOnDay({
-      day: day,
-      platforms: event.target.value
-    });
+    this.props.setPlatformsOnDays({ day: this.props.day, count: event.target.value });
   }
   render() {
-    const { platformsOnDay } = this.props.meet;
     const { day } = this.props;
     const label = "Platforms on Day " + day;
     return (
       <FormGroup>
         <ControlLabel>{label}</ControlLabel>
         <div>
-          <FormControl type="number" placeholder={label} defaultValue={platformsOnDay} onChange={this.handleChange} />
+          <FormControl type="number" placeholder={label} onChange={this.handleChange} />
         </div>
       </FormGroup>
     );
@@ -37,9 +32,9 @@ class PlatformCount extends React.Component {
 
 PlatformCount.propTypes = {
   meet: PropTypes.shape({
-    platformsOnDay: PropTypes.object.isRequired
+    platformsOnDays: PropTypes.array.isRequired
   }).isRequired,
-  setPlatformsOnDay: PropTypes.func.isRequired,
+  setPlatformsOnDays: PropTypes.func.isRequired,
   day: PropTypes.number.isRequired
 };
 
@@ -49,7 +44,7 @@ const mapStateToProps = state => ({
 
 const mapDispatchToProps = dispatch => {
   return {
-    setPlatformsOnDay: data => dispatch(setPlatformsOnDay(data))
+    setPlatformsOnDays: data => dispatch(setPlatformsOnDays(data))
   };
 };
 
