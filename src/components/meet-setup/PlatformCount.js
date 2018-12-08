@@ -18,12 +18,14 @@ class PlatformCount extends React.Component {
   }
   render() {
     const { day } = this.props;
+    const { platformsOnDays } = this.props.meet;
     const label = "Platforms on Day " + day;
+    const countForDay = platformsOnDays[day - 1];
     return (
       <FormGroup>
         <ControlLabel>{label}</ControlLabel>
         <div>
-          <FormControl type="number" placeholder={label} onChange={this.handleChange} />
+          <FormControl type="number" placeholder={label} defaultValue={countForDay} onChange={this.handleChange} />
         </div>
       </FormGroup>
     );

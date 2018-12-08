@@ -7,7 +7,7 @@ const initialState = {
   date: new Date(),
   dateString: getDateString(new Date()),
   lengthDays: 1,
-  platformsOnDays: [{ day: 1, count: 1 }]
+  platformsOnDays: [1]
 };
 
 function getDateString(dateTime) {
@@ -27,11 +27,9 @@ export default (state = initialState, action) => {
     case "SET_LENGTH_DAYS":
       return { ...state, lengthDays: Number(action.length) };
     case "SET_PLATFORM_COUNT": {
-      const platformsOnDays = state.platformsOnDays.concat({
-        day: Number(action.data.day),
-        count: Number(action.data.count)
-      });
-      return { ...state, platformsOnDays };
+      let newPlatformsOnDays = state.platformsOnDays.slice();
+      newPlatformsOnDays[action.data.day - 1] = Number(action.data.count);
+      return { ...state, platformsOnDays: newPlatformsOnDays };
     }
     default:
       return state;
