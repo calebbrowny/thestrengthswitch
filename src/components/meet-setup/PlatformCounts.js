@@ -15,7 +15,7 @@ class PlatformCounts extends React.Component {
     let inputs = [];
     const { lengthDays } = this.props.meet;
     for (let i = 1; i <= lengthDays; i++) {
-      inputs.push(<PlatformCount day={i} />);
+      inputs.push(<PlatformCount key={i} day={i} />);
     }
     return inputs;
   }
