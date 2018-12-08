@@ -34,3 +34,10 @@ export const setLengthDays = length => {
     length
   };
 };
+
+export const setPlatformsOnDay = count => {
+  return {
+    type: "SET_PLATFORM_COUNT",
+    count
+  };
+};

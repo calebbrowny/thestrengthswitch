@@ -6,7 +6,8 @@ const initialState = {
   federation: "",
   date: new Date(),
   dateString: getDateString(new Date()),
-  lengthDays: 1
+  lengthDays: 1,
+  platformsOnDay: { day: 1, platforms: 1 }
 };
 
 function getDateString(dateTime) {
@@ -25,6 +26,15 @@ export default (state = initialState, action) => {
       return { ...state, date: action.date, dateString: getDateString(action.date) };
     case "SET_LENGTH_DAYS":
       return { ...state, lengthDays: Number(action.length) };
+    case "SET_PLATFORM_COUNT":
+      return {
+        ...state,
+        platformsOnDay: {
+          ...state.platformsOnDay,
+          day: action.day,
+          platforms: action.platforms
+        }
+      };
     default:
       return state;
   }
