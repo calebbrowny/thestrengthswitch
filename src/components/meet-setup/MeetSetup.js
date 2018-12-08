@@ -6,7 +6,7 @@ import { Panel } from "react-bootstrap";
 import MeetName from "./MeetName";
 import MeetDate from "./MeetDate";
 import MeetLength from "./MeetLength";
-import PlatformCount from "./PlatformCount";
+import PlatformCounts from "./PlatformCounts";
 import FormulaSelect from "./FormulaSelect";
 import FederationSelect from "./FederationSelect";
 
@@ -21,7 +21,7 @@ const MeetSetup = () => {
           <MeetName />
           <MeetDate />
           <MeetLength />
-          <PlatformCount day={1} />
+          <PlatformCounts />
         </Panel.Body>
       </Panel>
       <Panel>
