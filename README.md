@@ -12,11 +12,12 @@ This project was initialized through `create-react-app`. There is a bunch of imp
 
 First, you need to install yarn. You can find the installation steps here https://yarnpkg.com/en/.
 
-Second, Navigate to your local repo and run the yarn install command.
+Second, navigate to your local repo and run the yarn install command.
 
 ```bash 
 # Install packages specified in the package.json file 
 yarn install
+
 ```
 Once the command finishes then you can run the make commands bellow: 
 
