@@ -8,6 +8,14 @@ OpenLifter is a single-page webapp built with React, Redux, and Bootstrap. Help 
 
 #### Development Setup
 
+A few items to check or install are yarn(v1.12.3), npm(v6.4.1), and node(v8.12.0). Any current version should be ok but any issues will not be documented here.
+
+Yarn: You can install Yarn from any software package manager or goto this url https://yarnpkg.com/lang/en/docs/install/#debian-stable and select your OS.
+
+NPM: Please goto https://www.npmjs.com/get-npm for more information. If you need muplitple npms please get the node version manager here https://github.com/creationix/nvm 
+
+Node: Run the command ```bash npm install ``` and this will install any necessary packages. If you need to update node then run the ```bash npm install node``` command. 
+
 This project was initialized through `create-react-app`. There is a bunch of implicit project-wide build magic that `create-react-app` manages through dependent scripts. The magic behavior is described in the [Create React App Documentation](https://facebook.github.io/create-react-app/docs/getting-started).
 
 ```bash
