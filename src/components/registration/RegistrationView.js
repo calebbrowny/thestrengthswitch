@@ -5,7 +5,8 @@
 import React from "react";
 import { Panel } from "react-bootstrap";
 
-import LifterTable from "./LifterTable";
+import LifterTable from "../common/LifterTable";
+import LifterRow from "./LifterRow";
 import NewButton from "./NewButton";
 
 const marginStyle = { margin: "0 40px 0 40px" };
@@ -17,7 +18,7 @@ class RegistrationView extends React.Component {
         <Panel>
           <Panel.Heading>Lifter Registration</Panel.Heading>
           <Panel.Body>
-            <LifterTable />
+            <LifterTable rowRenderer={LifterRow} />
             <NewButton />
           </Panel.Body>
         </Panel>

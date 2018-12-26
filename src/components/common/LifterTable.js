@@ -10,8 +10,6 @@ import { connect } from "react-redux";
 
 import { Table } from "react-bootstrap";
 
-import LifterRow from "./LifterRow";
-
 class LifterTable extends React.Component {
   constructor() {
     super();
@@ -20,6 +18,8 @@ class LifterTable extends React.Component {
 
   renderRows() {
     const numEntries = this.props.registration.entries.length;
+
+    const LifterRow = this.props.rowRenderer;
 
     let rows = [];
     for (let i = 0; i < numEntries; i++) {
@@ -62,7 +62,8 @@ const mapStateToProps = state => ({
 LifterTable.propTypes = {
   registration: PropTypes.shape({
     entries: PropTypes.array
-  })
+  }),
+  rowRenderer: PropTypes.any.isRequired
 };
 
 export default connect(
