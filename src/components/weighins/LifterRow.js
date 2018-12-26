@@ -39,6 +39,7 @@ class LifterRow extends React.Component {
 
     return (
       <tr>
+        <td>{lifter.day}</td>
         <td>{lifter.platform}</td>
         <td>{lifter.flight}</td>
         <td>{lifter.name}</td>
