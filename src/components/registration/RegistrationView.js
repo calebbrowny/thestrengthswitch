@@ -4,6 +4,8 @@
 
 import React from "react";
 import { Panel } from "react-bootstrap";
+import { connect } from "react-redux";
+import PropTypes from "prop-types";
 
 import LifterTable from "../common/LifterTable";
 import LifterRow from "./LifterRow";
@@ -18,7 +20,7 @@ class RegistrationView extends React.Component {
         <Panel>
           <Panel.Heading>Lifter Registration</Panel.Heading>
           <Panel.Body>
-            <LifterTable rowRenderer={LifterRow} />
+            <LifterTable entries={this.props.registration.entries} rowRenderer={LifterRow} />
             <NewButton />
           </Panel.Body>
         </Panel>
@@ -27,4 +29,17 @@ class RegistrationView extends React.Component {
   }
 }
 
-export default RegistrationView;
+const mapStateToProps = state => ({
+  ...state
+});
+
+RegistrationView.propTypes = {
+  registration: PropTypes.shape({
+    entries: PropTypes.array
+  })
+};
+
+export default connect(
+  mapStateToProps,
+  null
+)(RegistrationView);

@@ -8,6 +8,8 @@ import PropTypes from "prop-types";
 import { connect } from "react-redux";
 import { Panel } from "react-bootstrap";
 import { getLiftersOnDay } from "../../reducers/registrationReducer";
+import LifterTable from "../common/LifterTable";
+import LifterRow from "./LifterRow";
 
 const marginStyle = { margin: "0 40px 0 40px" };
 
@@ -41,13 +43,13 @@ class WeighinsView extends React.Component {
     const numDays = this.getNumDaysFromEntries();
     let dayPanels = [];
     for (let i = 1; i <= numDays; i++) {
-      const lifters = getLiftersOnDay(this.props.registration.entries, i).map(lifter => (
-        <li key={lifter.id}>{lifter.name}</li>
-      ));
+      const lifters = getLiftersOnDay(this.props.registration.entries, i);
       dayPanels.push(
         <Panel key={i}>
           <Panel.Heading>Day {i} Weigh-ins</Panel.Heading>
-          <Panel.Body>{lifters}</Panel.Body>
+          <Panel.Body>
+            <LifterTable entries={lifters} rowRenderer={LifterRow} />
+          </Panel.Body>
         </Panel>
       );
     }
