@@ -32,10 +32,10 @@ describe("registrationReducer", () => {
       nextEntryId: 5002,
       entries: [
         {
-          id: 5000
+          id: 5001
         },
         {
-          id: 5001
+          id: 5000
         }
       ],
       lookup: {
@@ -67,5 +67,67 @@ describe("registrationReducer", () => {
     expect(newState.entries[0].id).toEqual(5001);
     // There should no longer be a lookup value for the given ID
     expect(newState.lookup.hasOwnProperty("5000")).toBeFalsy();
+  });
+  it("handles UPDATE_REGISTRATION", () => {
+    // Define a basic state that we can make updates to for testing
+    let preUpdateState = {
+      nextEntryId: 5002,
+      entries: [
+        {
+          id: 5001,
+          name: "Rudolph Reindeer",
+          paid: true
+        },
+        {
+          id: 5000,
+          name: "Santa Claus",
+          paid: false
+        }
+      ],
+      lookup: {
+        "5000": 1,
+        "5001": 0
+      }
+    };
+
+    let newState = reducer(preUpdateState, {
+      type: "UPDATE_REGISTRATION",
+      entryId: 5000,
+      changes: {}
+    });
+
+    // return the same object given no changes
+    expect(newState).toEqual(preUpdateState);
+
+    newState = reducer(preUpdateState, {
+      type: "UPDATE_REGISTRATION",
+      entryId: 5000,
+      changes: {
+        name: "Changed name"
+      }
+    });
+    // return the object with only the given field modified
+    let changedEntry = newState.entries[1];
+    expect(changedEntry.id).toEqual(preUpdateState.entries[1].id);
+    expect(changedEntry.paid).toEqual(preUpdateState.entries[1].paid);
+    expect(changedEntry.name).toEqual("Changed name");
+
+    newState = reducer(newState, {
+      type: "UPDATE_REGISTRATION",
+      entryId: 5000,
+      changes: {
+        name: "Changed name again",
+        paid: true
+      }
+    });
+
+    // Should perform a second update and maintain changes from previous updates
+    changedEntry = newState.entries[1];
+    expect(changedEntry.id).toEqual(preUpdateState.entries[1].id);
+    expect(changedEntry.paid).toEqual(true);
+    expect(changedEntry.name).toEqual("Changed name again");
+
+    // The other entry should have remained untouched
+    expect(newState.entries[0]).toEqual(preUpdateState.entries[0]);
   });
 });
