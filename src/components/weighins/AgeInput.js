@@ -10,12 +10,21 @@ import { FormControl, FormGroup } from "react-bootstrap";
 
 import { updateRegistration } from "../../actions/registrationActions";
 
+<<<<<<< HEAD
 import type { Registration } from "../../reducers/registrationReducer";
 
 type Props = {
   id: number,
   age: number,
   updateRegistration: (number, any) => Registration
+=======
+import type { Entry } from "../../reducers/registrationReducer";
+
+type Props = {
+  entryId: number,
+  age: number,
+  updateRegistration: (number, any) => Entry
+>>>>>>> Add age input
 };
 
 type State = {
@@ -46,7 +55,11 @@ class AgeInput extends React.Component<Props, State> {
 
     const asNumber = Number(value);
     if (isNaN(asNumber)) return "error";
+<<<<<<< HEAD
     if (asNumber <= 0) return "warning";
+=======
+    if (asNumber < 0) return "warning";
+>>>>>>> Add age input
     return null;
   }
 
@@ -60,9 +73,15 @@ class AgeInput extends React.Component<Props, State> {
       return;
     }
 
+<<<<<<< HEAD
     const entryId = this.props.id;
 
     this.props.updateRegistration(entryId, { age: Number(this.state.value) });
+=======
+    const entryId = this.props.entryId;
+
+    this.props.updateRegistration(entryId, { age: this.state.value });
+>>>>>>> Add age input
   };
 
   render() {
