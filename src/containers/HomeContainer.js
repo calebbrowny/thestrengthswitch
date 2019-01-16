@@ -11,6 +11,8 @@ import saveAs from "file-saver";
 import LanguageSelector from "../components/translations/LanguageSelector";
 import { overwriteStore } from "../actions/globalActions";
 
+import NewMeetModal from "../components/home/NewMeetModal";
+
 // Temporary CSS, just for prototyping.
 const centerConsole = { maxWidth: 800, margin: "0 auto 10px" };
 const buttonConsole = { maxWidth: 400, margin: "20px auto 0 auto" };
@@ -98,6 +100,7 @@ class HomeContainer extends React.Component {
   render() {
     return (
       <div style={centerConsole}>
+        <NewMeetModal />
         <LanguageSelector />
         <h1>Welcome to OpenLifter Beta!! (ﾉ◕ヮ◕)ﾉ*:・ﾟ✧</h1>
         <div style={buttonConsole}>
