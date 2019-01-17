@@ -9,8 +9,10 @@ import PropTypes from "prop-types";
 import { connect } from "react-redux";
 import { Button, FormControl } from "react-bootstrap";
 import Select from "react-select";
+import DatePicker from "react-datepicker";
 
 import { deleteRegistration, updateRegistration } from "../../actions/registrationActions";
+import { getDateString } from "../../reducers/registrationReducer";
 
 const eventOptions = [
   { value: "SBD", label: "SBD" },
@@ -40,6 +42,7 @@ class LifterRow extends React.Component {
     this.updateRegistrationDivisions = this.updateRegistrationDivisions.bind(this);
     this.updateRegistrationEvents = this.updateRegistrationEvents.bind(this);
     this.updateRegistrationEquipment = this.updateRegistrationEquipment.bind(this);
+    this.updateRegistrationBirthDate = this.updateRegistrationBirthDate.bind(this);
   }
 
   deleteRegistrationClick(event) {
@@ -90,6 +93,15 @@ class LifterRow extends React.Component {
     }
   }
 
+  updateRegistrationBirthDate(date) {
+    const birthDate = getDateString(date);
+    console.log(date);
+    console.log(birthDate);
+    if (this.props.entry.birthDate !== birthDate) {
+      this.props.updateRegistration(this.props.id, { birthDate: birthDate });
+    }
+  }
+
   updateRegistrationDivisions(value, actionMeta) {
     // Value is an array of { value, label } objects.
     // Since updates are synchronous, we can just compare lengths.
@@ -123,6 +135,8 @@ class LifterRow extends React.Component {
 
   render() {
     const entry = this.props.entry;
+
+    const initialBirthDate = entry.birthDate ? new Date(entry.birthDate) : new Date();
 
     let dayOptions = [];
     for (let i = 1; i <= this.props.meet.lengthDays; i++) {
@@ -200,6 +214,10 @@ class LifterRow extends React.Component {
             <option value="M">M</option>
             <option value="F">F</option>
           </FormControl>
+        </td>
+
+        <td>
+          <DatePicker selected={initialBirthDate} onChange={this.updateRegistrationBirthDate} />
         </td>
 
         <td>
