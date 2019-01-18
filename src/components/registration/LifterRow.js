@@ -30,7 +30,8 @@ class LifterRow extends React.Component {
 
     // Store the Day in state to update the Platform options when the Day changes.
     this.state = {
-      selectedDay: props.entry.day
+      selectedDay: props.entry.day,
+      selectedBirthDate: props.entry.birthDate ? new Date(props.entry.birthDate) : null
     };
 
     this.deleteRegistrationClick = this.deleteRegistrationClick.bind(this);
@@ -95,9 +96,8 @@ class LifterRow extends React.Component {
 
   updateRegistrationBirthDate(date) {
     const birthDate = getDateString(date);
-    console.log(date);
-    console.log(birthDate);
     if (this.props.entry.birthDate !== birthDate) {
+      this.setState({ selectedBirthDate: date });
       this.props.updateRegistration(this.props.id, { birthDate: birthDate });
     }
   }
@@ -135,8 +135,6 @@ class LifterRow extends React.Component {
 
   render() {
     const entry = this.props.entry;
-
-    const initialBirthDate = entry.birthDate ? new Date(entry.birthDate) : new Date();
 
     let dayOptions = [];
     for (let i = 1; i <= this.props.meet.lengthDays; i++) {
@@ -217,7 +215,12 @@ class LifterRow extends React.Component {
         </td>
 
         <td>
-          <DatePicker selected={initialBirthDate} onChange={this.updateRegistrationBirthDate} />
+          <DatePicker
+            selected={this.state.selectedBirthDate}
+            onChange={this.updateRegistrationBirthDate}
+            showMonthDropdown
+            showYearDropdown
+          />
         </td>
 
         <td>

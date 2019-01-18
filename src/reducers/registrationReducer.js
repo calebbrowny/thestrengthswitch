@@ -45,7 +45,9 @@ export type Entry = {
 };
 
 export const getDateString = (dateTime: Date) => {
-  return [dateTime.getFullYear(), dateTime.getMonth() + 1, dateTime.getDate()].join("/");
+  if (dateTime) {
+    return [dateTime.getFullYear(), dateTime.getMonth() + 1, dateTime.getDate()].join("/");
+  }
 };
 
 const makeNewEntry = (id: number): Entry => {
