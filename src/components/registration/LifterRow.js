@@ -29,8 +29,10 @@ class LifterRow extends React.Component {
     super(props);
 
     // Store the Day in state to update the Platform options when the Day changes.
+    // Store the Birth Date in state to re-render when a new date is selected
     this.state = {
       selectedDay: props.entry.day,
+      // Default to null to adhere to the react-datepicker api. Null is blank
       selectedBirthDate: props.entry.birthDate ? new Date(props.entry.birthDate) : null
     };
 
@@ -220,6 +222,7 @@ class LifterRow extends React.Component {
             onChange={this.updateRegistrationBirthDate}
             showMonthDropdown
             showYearDropdown
+            scrollableYearDropdown
           />
         </td>
 
