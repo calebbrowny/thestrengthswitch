@@ -1093,6 +1093,23 @@
     typed-styles "^0.0.5"
     warning "^3.0.0"
 
+"@researchgate/react-intersection-list@^3.0.5":
+  version "3.0.5"
+  resolved "https://registry.yarnpkg.com/@researchgate/react-intersection-list/-/react-intersection-list-3.0.5.tgz#01f52128929cae91b4d7ac446c078ff469f3f91d"
+  integrity sha512-DvvFAt9wzWf9p+6HpLIhFhHtpQrrtp//Hl/7/5xFrcHXbVz+FVH0wshOOXsJSuqe+V0qRQ9ulXR+ehXD6vjnqA==
+  dependencies:
+    "@researchgate/react-intersection-observer" "^1.0.0"
+    prop-types "^15.7.2"
+    warning "^4.0.1"
+
+"@researchgate/react-intersection-observer@^1.0.0":
+  version "1.0.1"
+  resolved "https://registry.yarnpkg.com/@researchgate/react-intersection-observer/-/react-intersection-observer-1.0.1.tgz#dfa43457a8712f7eaf8c5f7957385b5fdedf4800"
+  integrity sha512-Px8Y5jpnHC9UZLzVNmcJ4/vRYgMFfjwmCJn2N+qCBmbXRxIbPf9CrCy5WDF9Mr3DXDHZT4VtoaNRn65OO+nwoQ==
+  dependencies:
+    invariant "^2.2.4"
+    prop-types "^15.7.2"
+
 "@restart/context@^2.1.4":
   version "2.1.4"
   resolved "https://registry.yarnpkg.com/@restart/context/-/context-2.1.4.tgz#a99d87c299a34c28bd85bb489cb07bfd23149c02"
@@ -5842,6 +5859,11 @@ internal-ip@^3.0.1:
   dependencies:
     default-gateway "^2.6.0"
     ipaddr.js "^1.5.2"
+
+intersection-observer@^0.7.0:
+  version "0.7.0"
+  resolved "https://registry.yarnpkg.com/intersection-observer/-/intersection-observer-0.7.0.tgz#ee16bee978db53516ead2f0a8154b09b400bbdc9"
+  integrity sha512-Id0Fij0HsB/vKWGeBe9PxeY45ttRiBmhFyyt/geBdDHBYNctMRTE3dC1U3ujzz3lap+hVXlEcVaB56kZP/eEUg==
 
 intl-format-cache@^4.1.22, intl-format-cache@^4.2.0:
   version "4.2.0"
