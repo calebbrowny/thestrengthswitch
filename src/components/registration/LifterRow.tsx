@@ -48,7 +48,7 @@ import { Entry, Equipment, Language } from "../../types/dataTypes";
 import { Dispatch } from "redux";
 import { GlobalState, MeetState } from "../../types/stateTypes";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faPlusSquare, faMinusSquare } from "@fortawesome/free-solid-svg-icons";
+import { faPlusSquare, faMinusSquare, faTrashAlt } from "@fortawesome/free-solid-svg-icons";
 
 interface OwnProps {
   id: number;
@@ -75,7 +75,7 @@ class LifterRow extends React.Component<Props, InternalState> {
     // Store the Birth Date in state to re-render when a new date is selected
     this.state = {
       selectedDay: props.entry.day,
-      isCardOpen: false
+      isCardOpen: true
     };
 
     this.deleteRegistrationClick = this.deleteRegistrationClick.bind(this);
@@ -298,36 +298,41 @@ class LifterRow extends React.Component<Props, InternalState> {
     ];
 
     return (
-      <Accordion>
+      <Accordion defaultActiveKey={String(this.props.id)}>
         <Card>
           <Accordion.Toggle
             as={Card.Header}
             onClick={() => this.setState({ isCardOpen: !this.state.isCardOpen })}
-            eventKey={entry.name}
+            eventKey={String(this.props.id)}
           >
-            <div
-              style={{
-                display: "flex"
-              }}
-            >
+            <div style={{ display: "flex" }}>
               <FontAwesomeIcon size="lg" icon={this.state.isCardOpen ? faMinusSquare : faPlusSquare} />
               <div style={{ marginLeft: "1rem" }}>{entry.name}</div>
             </div>
           </Accordion.Toggle>
-          <Accordion.Collapse eventKey={entry.name}>
+          <Accordion.Collapse eventKey={String(this.props.id)}>
             <Card.Body>
               <Container style={gridStyle}>
                 <Row>
-                  <Form.Control
-                    type="text"
-                    placeholder={stringName}
-                    defaultValue={entry.name}
-                    onBlur={this.updateRegistrationName}
-                  />
-                  <Button onClick={this.deleteRegistrationClick} variant="danger" style={{ marginLeft: "15px" }}>
-                    <LocalizedString id="registration.button-delete" />
-                  </Button>
+                  <Col md={11}>
+                    <Form.Group>
+                      <Form.Label>{stringName}</Form.Label>
+                      <Form.Control
+                        type="text"
+                        placeholder=""
+                        defaultValue={entry.name}
+                        onBlur={this.updateRegistrationName}
+                      />
+                    </Form.Group>
+                  </Col>
+                  <Col md={1}>
+                    <Button onClick={this.deleteRegistrationClick} variant="danger" style={{ marginLeft: "15px" }}>
+                      <LocalizedString id="registration.button-delete" />
+                    </Button>
+                  </Col>
                 </Row>
+              </Container>
+              <Container style={gridStyle}>
                 <Row>
                   {/* Day */}
                   <Col md={1}>
