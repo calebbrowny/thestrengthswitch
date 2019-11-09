@@ -47,6 +47,8 @@ import { ActionMeta } from "react-select/lib/types";
 import { Entry, Equipment, Language } from "../../types/dataTypes";
 import { Dispatch } from "redux";
 import { GlobalState, MeetState } from "../../types/stateTypes";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { faPlusSquare, faMinusSquare } from "@fortawesome/free-solid-svg-icons";
 
 interface OwnProps {
   id: number;
@@ -60,6 +62,7 @@ interface StateProps {
 
 interface InternalState {
   selectedDay: number;
+  isCardOpen: boolean;
 }
 
 type Props = OwnProps & StateProps & ReturnType<typeof mapDispatchToProps>;
@@ -71,7 +74,8 @@ class LifterRow extends React.Component<Props, InternalState> {
     // Store the Day in state to update the Platform options when the Day changes.
     // Store the Birth Date in state to re-render when a new date is selected
     this.state = {
-      selectedDay: props.entry.day
+      selectedDay: props.entry.day,
+      isCardOpen: false
     };
 
     this.deleteRegistrationClick = this.deleteRegistrationClick.bind(this);
@@ -296,8 +300,19 @@ class LifterRow extends React.Component<Props, InternalState> {
     return (
       <Accordion>
         <Card>
-          <Accordion.Toggle as={Card.Header} eventKey={entry.name}>
-            <div>{entry.name}</div>
+          <Accordion.Toggle
+            as={Card.Header}
+            onClick={() => this.setState({ isCardOpen: !this.state.isCardOpen })}
+            eventKey={entry.name}
+          >
+            <div
+              style={{
+                display: "flex"
+              }}
+            >
+              <FontAwesomeIcon size="lg" icon={this.state.isCardOpen ? faMinusSquare : faPlusSquare} />
+              <div style={{ marginLeft: "1rem" }}>{entry.name}</div>
+            </div>
           </Accordion.Toggle>
           <Accordion.Collapse eventKey={entry.name}>
             <Card.Body>
