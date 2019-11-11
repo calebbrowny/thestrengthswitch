@@ -26,6 +26,7 @@
 import React from "react";
 
 import { Entry } from "../../types/dataTypes";
+import ListClass from "@researchgate/react-intersection-list";
 
 interface OwnProps {
   entries: Array<Entry>;
@@ -37,17 +38,17 @@ type Props = OwnProps;
 class LifterTable extends React.Component<Props> {
   constructor(props: Props) {
     super(props);
-    this.renderRows = this.renderRows.bind(this);
+    this.renderRow = this.renderRow.bind(this);
   }
 
-  renderRows = () => {
+  renderRow(index: number, key: number) {
     const LifterRow = this.props.rowRenderer;
-    const { entries } = this.props;
-    return entries.map(entry => <LifterRow key={entry.id} id={entry.id} />);
-  };
+    const entry = this.props.entries[index];
+    return <LifterRow key={key} id={entry.id} />;
+  }
 
   render() {
-    return <div>{this.renderRows()}</div>;
+    return <ListClass itemCount={this.props.entries.length} renderItem={this.renderRow} />;
   }
 }
 

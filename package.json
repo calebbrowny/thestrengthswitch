@@ -8,9 +8,11 @@
   "license": "AGPL-3.0-or-later",
   "private": true,
   "dependencies": {
+    "@researchgate/react-intersection-list": "^3.0.5",
     "cross-env": "^5.2.0",
     "electron-is-dev": "^1.0.1",
     "file-saver": "^2.0.0",
+    "intersection-observer": "^0.7.0",
     "node-sass": "^4.12.0",
     "react": "^16.9.0",
     "react-color": "^2.17.3",
