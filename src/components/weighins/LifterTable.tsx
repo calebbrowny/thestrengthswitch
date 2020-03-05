@@ -34,7 +34,8 @@ interface OwnProps {
 }
 
 interface StateProps {
-  inKg: boolean;
+  attemptsInKg: boolean;
+  bodyweightsInKg: boolean;
   language: Language;
 }
 
@@ -59,12 +60,13 @@ class LifterTable extends React.Component<Props> {
     // Styling for small, single-character selector columns.
     const shortStyle = { width: "85px" };
 
-    const inKg = this.props.inKg;
+    const attemptsInKg = this.props.attemptsInKg;
+    const bodyweightsInKg = this.props.bodyweightsInKg;
 
-    const bodyweightId = inKg ? "weigh-ins.bodyweight-header-kg" : "weigh-ins.bodyweight-header-lbs";
-    const squatId = inKg ? "weigh-ins.squat-header-kg" : "weigh-ins.squat-header-lbs";
-    const benchId = inKg ? "weigh-ins.bench-header-kg" : "weigh-ins.bench-header-lbs";
-    const deadliftId = inKg ? "weigh-ins.deadlift-header-kg" : "weigh-ins.deadlift-header-lbs";
+    const bodyweightId = bodyweightsInKg ? "weigh-ins.bodyweight-header-kg" : "weigh-ins.bodyweight-header-lbs";
+    const squatId = attemptsInKg ? "weigh-ins.squat-header-kg" : "weigh-ins.squat-header-lbs";
+    const benchId = attemptsInKg ? "weigh-ins.bench-header-kg" : "weigh-ins.bench-header-lbs";
+    const deadliftId = attemptsInKg ? "weigh-ins.deadlift-header-kg" : "weigh-ins.deadlift-header-lbs";
 
     return (
       <tr>
@@ -102,7 +104,8 @@ class LifterTable extends React.Component<Props> {
 }
 
 const mapStateToProps = (state: GlobalState): StateProps => ({
-  inKg: state.meet.inKg,
+  attemptsInKg: state.meet.attemptsInKg,
+  bodyweightsInKg: state.meet.bodyweightsInKg,
   language: state.language
 });
 

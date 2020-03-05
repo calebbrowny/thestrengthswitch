@@ -52,10 +52,10 @@ interface OwnProps {
   lift?: Lift;
   attemptOneIndexed?: number;
   multipleOf?: number;
+  inKg: boolean;
 }
 
 interface StateProps {
-  inKg: boolean;
   weightKg: number;
   language: Language;
 }
@@ -177,7 +177,6 @@ const mapStateToProps = (state: GlobalState, ownProps: OwnProps): StateProps => 
   }
 
   return {
-    inKg: state.meet.inKg,
     weightKg: weightKg,
     language: state.language
   };
