@@ -40,15 +40,18 @@ import { getString } from "../../logic/strings";
 
 import styles from "./LiftingView.module.scss";
 
-import { getLiftingOrder } from "../../logic/liftingOrder";
+import { getLiftingOrder, getNextLiftType } from "../../logic/liftingOrder";
 
-import { Entry, Flight, Language } from "../../types/dataTypes";
+import { Entry, Flight, Language, Lift } from "../../types/dataTypes";
 import { GlobalState, MeetState, LiftingState } from "../../types/stateTypes";
+import { liftToStatusFieldName } from "../../logic/entry";
 
 interface StateProps {
   meet: MeetState;
   lifting: LiftingState;
   flightsOnPlatform: Array<Flight>;
+  nextFlight?: Flight | null;
+  entriesInNextFlight: Array<Entry> | null;
   entriesInFlight: Array<Entry>;
   language: Language;
 }
@@ -77,17 +80,65 @@ class LiftingView extends React.Component<Props, InternalState> {
     });
   };
 
+  renderNextFlightRegionIfEnabled = (): JSX.Element | null => {
+    if (!this.props.nextFlight || !this.props.entriesInNextFlight) {
+      return null;
+    }
+
+    const fieldStatus = liftToStatusFieldName(this.props.lifting.lift);
+    let nextLift = this.props.lifting.lift;
+    // If the current flight is doing squats for example, we should check if the next flight has already done squats, and therefore will be benching
+    if (this.props.entriesInNextFlight.length) {
+      const firstEntry = this.props.entriesInNextFlight[0];
+      // If the first person in the next flight has already had an attempt at the current lift, try move them on to the next lift type.
+      if (firstEntry[fieldStatus][0] !== 0) {
+        nextLift = getNextLiftType(this.props.lifting.lift);
+      }
+    }
+
+    const now = getLiftingOrder(this.props.entriesInNextFlight, nextLift, null, null);
+    return (
+      <div>
+        {/* TODO: Tidy this up */}
+        <h3 className={styles.nextLifterHeader}>
+          <FormattedMessage
+            id="lifting.next-flight"
+            defaultMessage="Next Flight - {nextFlight}"
+            values={{
+              nextFlight: this.props.nextFlight,
+            }}
+          />
+        </h3>
+        <LiftingTable
+          attemptOneIndexed={now.attemptOneIndexed}
+          orderedEntries={now.orderedEntries}
+          currentEntryId={null}
+          isPrimaryTable={false}
+          lift={nextLift}
+          tableId="Next-Flight-Table"
+        />
+      </div>
+    );
+  };
+
   render() {
-    const now = getLiftingOrder(this.props.entriesInFlight, this.props.lifting);
+    const { lift, overrideEntryId, overrideAttempt } = this.props.lifting;
+    const now = getLiftingOrder(this.props.entriesInFlight, lift, overrideAttempt, overrideEntryId);
 
     let rightElement = null;
     if (this.state.replaceTableWithWeighins === false) {
       rightElement = (
-        <LiftingTable
-          attemptOneIndexed={now.attemptOneIndexed}
-          orderedEntries={now.orderedEntries}
-          currentEntryId={now.currentEntryId}
-        />
+        <div>
+          <LiftingTable
+            attemptOneIndexed={now.attemptOneIndexed}
+            orderedEntries={now.orderedEntries}
+            currentEntryId={now.currentEntryId}
+            isPrimaryTable={true}
+            lift={this.props.lifting.lift}
+            tableId={"Main-Lifting-Table"}
+          />
+          {this.renderNextFlightRegionIfEnabled()}
+        </div>
       );
     } else {
       rightElement = (
@@ -147,33 +198,52 @@ class LiftingView extends React.Component<Props, InternalState> {
   }
 }
 
+const getEntriesOnPlatform = (day: number, platform: number, entries: ReadonlyArray<Readonly<Entry>>): Entry[] => {
+  const entriesOnPlatform = entries.filter((entry) => entry.day === day && entry.platform === platform);
+
+  return entriesOnPlatform;
+};
+
+const getEntriesInFlight = (
+  day: number,
+  platform: number,
+  flight: Flight,
+  entries: ReadonlyArray<Readonly<Entry>>
+): Entry[] => {
+  const entriesOnPlatform = getEntriesOnPlatform(day, platform, entries);
+  return entriesOnPlatform.filter((entry) => entry.flight === flight);
+};
+
 const mapStateToProps = (state: GlobalState): StateProps => {
   const day = state.lifting.day;
   const platform = state.lifting.platform;
   const flight = state.lifting.flight;
-
-  const entriesOnPlatform = state.registration.entries.filter(
-    (entry) => entry.day === day && entry.platform === platform
-  );
-
-  // Determine available flights from the entries themselves.
-  const flights: Array<Flight> = [];
-  for (let i = 0; i < entriesOnPlatform.length; i++) {
-    const entry = entriesOnPlatform[i];
-    if (flights.indexOf(entry.flight) === -1) {
-      flights.push(entry.flight);
-    }
-  }
-  flights.sort();
+  const nextFlight = state.lifting.nextFlight;
 
   // Only receive entries that are in the currently-lifting group.
-  const entriesInFlight = entriesOnPlatform.filter((entry) => entry.flight === flight);
+  const entriesInFlight = getEntriesInFlight(day, platform, flight, state.registration.entries);
+  const entriesOnPlatform = getEntriesOnPlatform(day, platform, state.registration.entries);
+  const entriesInNextFlight = nextFlight
+    ? getEntriesInFlight(day, platform, nextFlight, state.registration.entries)
+    : null;
+
+  // Determine available flights from the entries themselves.
+  const flightsOnPlatform: Array<Flight> = [];
+  for (let i = 0; i < entriesOnPlatform.length; i++) {
+    const entry = entriesOnPlatform[i];
+    if (flightsOnPlatform.indexOf(entry.flight) === -1) {
+      flightsOnPlatform.push(entry.flight);
+    }
+  }
+  flightsOnPlatform.sort();
 
   return {
     meet: state.meet,
     lifting: state.lifting,
-    flightsOnPlatform: flights,
-    entriesInFlight: entriesInFlight,
+    flightsOnPlatform,
+    nextFlight,
+    entriesInNextFlight,
+    entriesInFlight,
     language: state.language,
   };
 };

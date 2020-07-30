@@ -70,6 +70,7 @@ export type LiftingState = {
   readonly day: number;
   readonly platform: number;
   readonly flight: Flight;
+  readonly nextFlight?: Flight | null;
   readonly lift: Lift;
   readonly overrideAttempt: number | null;
   readonly overrideEntryId: number | null;

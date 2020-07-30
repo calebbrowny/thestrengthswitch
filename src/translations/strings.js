@@ -292,6 +292,7 @@ strings = strings.concat([
   { id: "lifting.footer-deadlift", defaultMessage: "Deadlift" },
   { id: "lifting.footer-no-flights", defaultMessage: "No Flights" },
   { id: "lifting.footer-no-lifters", defaultMessage: "No Lifters" },
+  { id: "lifting.footer-none", defaultMessage: "None" },
   { id: "lifting.division-column-width-label", defaultMessage: "Division Column Width" },
 ]);
 
