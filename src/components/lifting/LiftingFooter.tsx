@@ -32,13 +32,7 @@ import { globalFocusAttemptInputId } from "./LiftingTable";
 import { getString, localizeFlight } from "../../logic/strings";
 import { displayNumber } from "../../logic/units";
 
-import {
-  markLift,
-  overrideAttempt,
-  overrideEntryId,
-  setLiftingGroup,
-  setNextFlight,
-} from "../../actions/liftingActions";
+import { markLift, overrideAttempt, overrideEntryId, setLiftingGroup } from "../../actions/liftingActions";
 
 import { Entry, Flight, Language, Lift } from "../../types/dataTypes";
 import { GlobalState, LiftingState } from "../../types/stateTypes";
@@ -52,7 +46,9 @@ interface OwnProps {
   orderedEntries: ReadonlyArray<Readonly<Entry>>;
   currentEntryId: number | null;
   flightsOnPlatform: ReadonlyArray<Flight>;
+  nextFlight: Flight | null;
   toggleReplaceTableWithWeighins: () => void;
+  setNextFlight: (nextFlight: Flight | null) => void;
 }
 
 interface StateProps {
@@ -65,7 +61,6 @@ interface StateProps {
 
 interface DispatchProps {
   setLiftingGroup: (day: number, platform: number, flight: Flight, lift: Lift) => void;
-  setNextFlight: (nextFlight: Flight | null) => void;
   overrideAttempt: (attempt: number) => void;
   overrideEntryId: (entryId: number) => void;
   markLift: (entryId: number, lift: Lift, attempt: number, success: boolean) => void;
@@ -421,7 +416,7 @@ class LiftingFooter extends React.Component<Props> {
           <Form.Control
             key={"next-flight-" + this.props.lifting.flight}
             as="select"
-            value={this.props.lifting.nextFlight || "NULL"}
+            value={this.props.nextFlight || "NULL"}
             onChange={this.handleNextFlightChange}
             className={`custom-select ${styles.selector}`}
           >
@@ -490,7 +485,6 @@ const mapDispatchToProps = (dispatch: Dispatch) => {
   return {
     setLiftingGroup: (day: number, platform: number, flight: Flight, lift: Lift) =>
       dispatch(setLiftingGroup(day, platform, flight, lift)),
-    setNextFlight: (nextFlight: Flight | null) => dispatch(setNextFlight(nextFlight)),
     overrideAttempt: (attempt: number) => dispatch(overrideAttempt(attempt)),
     overrideEntryId: (entryId: number) => dispatch(overrideEntryId(entryId)),
     markLift: (entryId: number, lift: Lift, attempt: number, success: boolean) =>

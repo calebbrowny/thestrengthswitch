@@ -201,11 +201,6 @@ export interface OverrideEntryIdAction {
   readonly entryId: number;
 }
 
-export interface SetNextFlightAction {
-  readonly type: "SET_NEXT_FLIGHT";
-  readonly nextFlight: Flight | null;
-}
-
 export interface SetTableInfoAction {
   readonly type: "SET_TABLE_INFO";
   readonly changes: Partial<LiftingState>;

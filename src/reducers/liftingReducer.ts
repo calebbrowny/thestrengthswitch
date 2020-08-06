@@ -32,7 +32,6 @@ import {
   OverrideEntryIdAction,
   OverwriteStoreAction,
   SetTableInfoAction,
-  SetNextFlightAction,
 } from "../types/actionTypes";
 import { LiftingState } from "../types/stateTypes";
 import { checkExhausted } from "../types/utils";
@@ -44,7 +43,6 @@ const initialState: LiftingState = {
   platform: 1,
   flight: "A",
   lift: "S",
-  nextFlight: null,
 
   // These properties are normally calculated, but exist here as a mechanism
   // for a one-shot override of the normal logic. After being handled,
@@ -62,8 +60,7 @@ type Action =
   | OverrideAttemptAction
   | OverrideEntryIdAction
   | OverwriteStoreAction
-  | SetTableInfoAction
-  | SetNextFlightAction;
+  | SetTableInfoAction;
 
 export default (state: LiftingState = initialState, action: Action): LiftingState => {
   switch (action.type) {
@@ -93,9 +90,6 @@ export default (state: LiftingState = initialState, action: Action): LiftingStat
 
     case "OVERRIDE_ENTRY_ID":
       return { ...state, overrideEntryId: action.entryId };
-
-    case "SET_NEXT_FLIGHT":
-      return { ...state, nextFlight: action.nextFlight };
 
     case "OVERWRITE_STORE":
       return action.store.lifting;

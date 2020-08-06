@@ -23,7 +23,6 @@ import {
   OverrideAttemptAction,
   OverrideEntryIdAction,
   SetTableInfoAction,
-  SetNextFlightAction,
 } from "../types/actionTypes";
 import { Flight, Lift } from "../types/dataTypes";
 import { LiftingState } from "../types/stateTypes";
@@ -69,15 +68,6 @@ export const setLiftingGroup = (day: number, platform: number, flight: Flight, l
     platform: platform,
     flight: flight,
     lift: lift,
-  };
-};
-
-// Controls the next flight display.
-// Null represents no next flight, which turns the display off
-export const setNextFlight = (nextFlight: Flight | null): SetNextFlightAction => {
-  return {
-    type: "SET_NEXT_FLIGHT",
-    nextFlight: nextFlight,
   };
 };
 
