@@ -40,16 +40,17 @@ import { getString } from "../../logic/strings";
 
 import styles from "./LiftingView.module.scss";
 
-import { getLiftingOrder } from "../../logic/liftingOrder";
+import { getLiftingOrder, getNextLiftType } from "../../logic/liftingOrder";
 
-import { Entry, Flight, Language } from "../../types/dataTypes";
+import { Entry, Flight, Language, Lift } from "../../types/dataTypes";
 import { GlobalState, MeetState, LiftingState } from "../../types/stateTypes";
+import { liftToStatusFieldName } from "../../logic/entry";
 
 interface StateProps {
   meet: MeetState;
   lifting: LiftingState;
   flightsOnPlatform: Array<Flight>;
-  entriesInFlight: Array<Entry>;
+  entriesOnPlatform: ReadonlyArray<Entry>;
   language: Language;
 }
 
@@ -60,14 +61,33 @@ interface InternalState {
   // This lets the score table change arbitrary rack height and attempt information
   // without removing the current lifter or bar load displays.
   replaceTableWithWeighins: boolean;
+  nextFlight: Flight | null;
 }
+
+const getEntriesOnPlatform = (day: number, platform: number, entries: ReadonlyArray<Readonly<Entry>>): Entry[] => {
+  const entriesOnPlatform = entries.filter((entry) => entry.day === day && entry.platform === platform);
+
+  return entriesOnPlatform;
+};
+
+const getEntriesInFlight = (
+  day: number,
+  platform: number,
+  flight: Flight,
+  entries: ReadonlyArray<Readonly<Entry>>
+): Entry[] => {
+  const entriesOnPlatform = getEntriesOnPlatform(day, platform, entries);
+  return entriesOnPlatform.filter((entry) => entry.flight === flight);
+};
 
 class LiftingView extends React.Component<Props, InternalState> {
   constructor(props: Props) {
     super(props);
     this.toggleReplaceTableWithWeighins = this.toggleReplaceTableWithWeighins.bind(this);
+    this.setNextFlight = this.setNextFlight.bind(this);
     this.state = {
       replaceTableWithWeighins: false,
+      nextFlight: null,
     };
   }
 
@@ -77,17 +97,79 @@ class LiftingView extends React.Component<Props, InternalState> {
     });
   };
 
+  setNextFlight = (nextFlight: Flight | null) => {
+    this.setState({
+      nextFlight,
+    });
+  };
+
+  renderNextFlightRegionIfEnabled = (): JSX.Element | null => {
+    if (!this.state.nextFlight) {
+      return null;
+    }
+
+    const entriesInNextFlight = getEntriesInFlight(
+      this.props.lifting.day,
+      this.props.lifting.platform,
+      this.state.nextFlight,
+      this.props.entriesOnPlatform
+    );
+
+    const fieldStatus = liftToStatusFieldName(this.props.lifting.lift);
+    let nextLift = this.props.lifting.lift;
+    // If the current flight is doing squats for example, we should check if the next flight has already done squats, and therefore will be benching
+    if (entriesInNextFlight.length) {
+      const firstEntry = entriesInNextFlight[0];
+      // If the first person in the next flight has already had an attempt at the current lift, try move them on to the next lift type.
+      if (firstEntry[fieldStatus][0] !== 0) {
+        nextLift = getNextLiftType(this.props.lifting.lift);
+      }
+    }
+
+    const now = getLiftingOrder(entriesInNextFlight, nextLift, null, null);
+    return (
+      <div>
+        {/* TODO: Tidy this up */}
+        <h3 className={styles.nextLifterHeader}>
+          <FormattedMessage
+            id="lifting.next-flight"
+            defaultMessage="Next Flight - {nextFlight}"
+            values={{
+              nextFlight: this.state.nextFlight,
+            }}
+          />
+        </h3>
+        <LiftingTable
+          attemptOneIndexed={now.attemptOneIndexed}
+          orderedEntries={now.orderedEntries}
+          currentEntryId={null}
+          isPrimaryTable={false}
+          lift={nextLift}
+          tableId="Next-Flight-Table"
+        />
+      </div>
+    );
+  };
+
   render() {
-    const now = getLiftingOrder(this.props.entriesInFlight, this.props.lifting);
+    const { lift, overrideEntryId, overrideAttempt, day, platform, flight } = this.props.lifting;
+    const entriesInFlight = getEntriesInFlight(day, platform, flight, this.props.entriesOnPlatform);
+    const now = getLiftingOrder(entriesInFlight, lift, overrideAttempt, overrideEntryId);
 
     let rightElement = null;
     if (this.state.replaceTableWithWeighins === false) {
       rightElement = (
-        <LiftingTable
-          attemptOneIndexed={now.attemptOneIndexed}
-          orderedEntries={now.orderedEntries}
-          currentEntryId={now.currentEntryId}
-        />
+        <div>
+          <LiftingTable
+            attemptOneIndexed={now.attemptOneIndexed}
+            orderedEntries={now.orderedEntries}
+            currentEntryId={now.currentEntryId}
+            isPrimaryTable={true}
+            lift={this.props.lifting.lift}
+            tableId={"Main-Lifting-Table"}
+          />
+          {this.renderNextFlightRegionIfEnabled()}
+        </div>
       );
     } else {
       rightElement = (
@@ -139,7 +221,9 @@ class LiftingView extends React.Component<Props, InternalState> {
             orderedEntries={now.orderedEntries}
             currentEntryId={now.currentEntryId}
             flightsOnPlatform={this.props.flightsOnPlatform}
+            nextFlight={this.state.nextFlight}
             toggleReplaceTableWithWeighins={this.toggleReplaceTableWithWeighins}
+            setNextFlight={this.setNextFlight}
           />
         </div>
       </div>
@@ -150,30 +234,25 @@ class LiftingView extends React.Component<Props, InternalState> {
 const mapStateToProps = (state: GlobalState): StateProps => {
   const day = state.lifting.day;
   const platform = state.lifting.platform;
-  const flight = state.lifting.flight;
-
-  const entriesOnPlatform = state.registration.entries.filter(
-    (entry) => entry.day === day && entry.platform === platform
-  );
-
-  // Determine available flights from the entries themselves.
-  const flights: Array<Flight> = [];
-  for (let i = 0; i < entriesOnPlatform.length; i++) {
-    const entry = entriesOnPlatform[i];
-    if (flights.indexOf(entry.flight) === -1) {
-      flights.push(entry.flight);
-    }
-  }
-  flights.sort();
 
   // Only receive entries that are in the currently-lifting group.
-  const entriesInFlight = entriesOnPlatform.filter((entry) => entry.flight === flight);
+  const entriesOnPlatform = getEntriesOnPlatform(day, platform, state.registration.entries);
+
+  // Determine available flights from the entries themselves.
+  const flightsOnPlatform: Array<Flight> = [];
+  for (let i = 0; i < entriesOnPlatform.length; i++) {
+    const entry = entriesOnPlatform[i];
+    if (flightsOnPlatform.indexOf(entry.flight) === -1) {
+      flightsOnPlatform.push(entry.flight);
+    }
+  }
+  flightsOnPlatform.sort();
 
   return {
     meet: state.meet,
     lifting: state.lifting,
-    flightsOnPlatform: flights,
-    entriesInFlight: entriesInFlight,
+    flightsOnPlatform,
+    entriesOnPlatform: entriesOnPlatform,
     language: state.language,
   };
 };

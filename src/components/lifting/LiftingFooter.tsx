@@ -46,7 +46,9 @@ interface OwnProps {
   orderedEntries: ReadonlyArray<Readonly<Entry>>;
   currentEntryId: number | null;
   flightsOnPlatform: ReadonlyArray<Flight>;
+  nextFlight: Flight | null;
   toggleReplaceTableWithWeighins: () => void;
+  setNextFlight: (nextFlight: Flight | null) => void;
 }
 
 interface StateProps {
@@ -81,6 +83,7 @@ class LiftingFooter extends React.Component<Props> {
 
     this.handleAttemptChange = this.handleAttemptChange.bind(this);
     this.handleLifterChange = this.handleLifterChange.bind(this);
+    this.handleNextFlightChange = this.handleNextFlightChange.bind(this);
 
     this.setFocusAttemptInputTimeout = this.setFocusAttemptInputTimeout.bind(this);
 
@@ -116,6 +119,19 @@ class LiftingFooter extends React.Component<Props> {
     const lift = this.props.lifting.lift;
     if (assertString(flight) && assertFlight(flight)) {
       this.props.setLiftingGroup(day, platform, flight, lift);
+      // Clear out the next flight - force the user to pick as we can't reliably guess
+      this.props.setNextFlight(null);
+    }
+  };
+
+  handleNextFlightChange = (event: FormEvent<FormControlTypeHack>) => {
+    const flight = event.currentTarget.value;
+    if (assertString(flight)) {
+      if (flight === "NULL") {
+        this.props.setNextFlight(null);
+      } else if (assertFlight(flight)) {
+        this.props.setNextFlight(flight);
+      }
     }
   };
 
@@ -317,8 +333,27 @@ class LiftingFooter extends React.Component<Props> {
         </option>
       );
     }
+
     if (flightOptions.length === 0) {
       flightOptions.push(<option key="none">{getString("lifting.footer-no-flights", language)}</option>);
+    }
+
+    const nextFlightOptions = [
+      <option key="none" value="NULL">
+        {getString("lifting.footer-none", language)}
+      </option>,
+    ];
+
+    for (let i = 0; i < this.props.flightsOnPlatform.length; i++) {
+      const flight = this.props.flightsOnPlatform[i];
+      if (flight !== this.props.lifting.flight) {
+        const key = `next-flight-${this.props.lifting.day}-${this.props.lifting.platform}-${i}`;
+        nextFlightOptions.push(
+          <option value={flight} key={key}>
+            {flightTemplate.replace("{flight}", localizeFlight(flight, language))}
+          </option>
+        );
+      }
     }
 
     const attemptOptions = [];
@@ -375,6 +410,17 @@ class LiftingFooter extends React.Component<Props> {
             className={`custom-select ${styles.selector}`}
           >
             {flightOptions}
+          </Form.Control>
+          {/* todo: ui/ux for this needs review */}
+          <span>Next Flight:</span>
+          <Form.Control
+            key={"next-flight-" + this.props.lifting.flight}
+            as="select"
+            value={this.props.nextFlight || "NULL"}
+            onChange={this.handleNextFlightChange}
+            className={`custom-select ${styles.selector}`}
+          >
+            {nextFlightOptions}
           </Form.Control>
           <Form.Control
             value={this.props.attemptOneIndexed.toString()}

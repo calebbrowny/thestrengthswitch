@@ -40,6 +40,9 @@ import { checkExhausted } from "../../types/utils";
 import { getString } from "../../logic/strings";
 
 interface OwnProps {
+  isPrimaryTable: boolean;
+  tableId: string;
+  lift: Lift; // The lift we're rendering this table for might not be the states lift, eg for the next flight view.
   attemptOneIndexed: number;
   orderedEntries: Array<Entry>;
   currentEntryId: number | null;
@@ -159,14 +162,13 @@ class LiftingTable extends React.Component<Props> {
     // Get a unique ID for each AttemptInput.
     // This is used in combination with the globalFocusAttemptInputId to give
     // focus to the last-rendered AttemptInput after a button is clicked.
-    const id = "AttemptInput-" + entry.id + "-" + lift + attemptOneIndexed;
-
+    const id = `AttemptInput-${entry.id}-${lift}-${attemptOneIndexed}-${this.props.tableId}`;
     // If the lifter was manually selected, always show an AttemptInput.
     // This allows manual correction of weights when a misload occurs,
     // even though the lift has already been marked good lift / no lift.
     if (this.props.lifting.overrideEntryId === entry.id && attemptOneIndexed === this.props.attemptOneIndexed) {
       // Is this a better match for giving focus?
-      if (attemptOneIndexed >= globalHighestAttemptInputAttempt) {
+      if (attemptOneIndexed >= globalHighestAttemptInputAttempt && this.props.isPrimaryTable) {
         globalHighestAttemptInputAttempt = attemptOneIndexed;
         globalFocusAttemptInputId = id;
       }
@@ -192,7 +194,7 @@ class LiftingTable extends React.Component<Props> {
     }
 
     // If the attempt isn't for the current lift, just show the number.
-    if (lift !== this.props.lifting.lift) {
+    if (lift !== this.props.lift) {
       return <td key={columnType}>{displayStr}</td>;
     }
 
@@ -216,7 +218,7 @@ class LiftingTable extends React.Component<Props> {
 
     if (kg !== 0 || currentAndHasPrevious || nextAndTookLast) {
       // Is this a better match for giving focus?
-      if (attemptOneIndexed >= globalHighestAttemptInputAttempt) {
+      if (attemptOneIndexed >= globalHighestAttemptInputAttempt && this.props.isPrimaryTable) {
         globalHighestAttemptInputAttempt = attemptOneIndexed;
         globalFocusAttemptInputId = id;
       }
@@ -515,7 +517,7 @@ class LiftingTable extends React.Component<Props> {
     }
 
     // Select lift columns based off the current lift.
-    if (this.props.lifting.lift === "S") {
+    if (this.props.lift === "S") {
       columns.push("Spacer1");
       columns.push("S1", "S2", "S3");
       if (this.props.attemptOneIndexed === 4) {
@@ -523,13 +525,13 @@ class LiftingTable extends React.Component<Props> {
       }
       columns.push("Spacer2");
       columns.push("B1", "D1");
-    } else if (this.props.lifting.lift === "B") {
+    } else if (this.props.lift === "B") {
       columns.push("BestSquat", "Spacer1", "B1", "B2", "B3");
       if (this.props.attemptOneIndexed === 4) {
         columns.push("B4");
       }
       columns.push("Spacer2", "D1");
-    } else if (this.props.lifting.lift === "D") {
+    } else if (this.props.lift === "D") {
       columns.push("BestSquat", "BestBench", "Spacer1", "D1", "D2", "D3");
       if (this.props.attemptOneIndexed === 4) {
         columns.push("D4");
@@ -538,7 +540,7 @@ class LiftingTable extends React.Component<Props> {
     }
 
     // Use projected totals for everything before 2nd attempt deadlifts.
-    const useProjected = this.props.lifting.lift !== "D" || this.props.attemptOneIndexed < 2;
+    const useProjected = this.props.lift !== "D" || this.props.attemptOneIndexed < 2;
     columns.push(useProjected ? "ProjectedTotal" : "FinalTotal");
     if (this.props.meet.formula !== "Total") {
       columns.push(useProjected ? "ProjectedPoints" : "FinalPoints");
@@ -547,7 +549,7 @@ class LiftingTable extends React.Component<Props> {
 
     // Build headers.
     const headers = [];
-    const highlightColumn = this.props.lifting.lift + String(this.props.attemptOneIndexed);
+    const highlightColumn = this.props.lift + String(this.props.attemptOneIndexed);
     for (let i = 0; i < columns.length; i++) {
       const column = columns[i];
       let className = styles.smallCell;

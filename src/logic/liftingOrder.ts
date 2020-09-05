@@ -18,8 +18,9 @@
 
 import { liftToAttemptFieldName, liftToStatusFieldName, MAX_ATTEMPTS } from "./entry";
 
-import { LiftingOrder, Entry, FieldKg, FieldStatus } from "../types/dataTypes";
+import { LiftingOrder, Entry, FieldKg, FieldStatus, Lift } from "../types/dataTypes";
 import { LiftingState } from "../types/stateTypes";
+import { checkExhausted } from "../types/utils";
 
 // Helper function: for a given entry, see what attempt number would be next.
 //
@@ -64,14 +65,13 @@ const getMaxAttemptNumberForEntry = (entry: Entry, fieldKg: FieldKg, fieldStatus
 //
 // Returns a number in the (inclusive) range of [1, MAX_ATTEMPTS].
 // If there is not enough data to make a decision, returns 1.
-const getActiveAttemptNumber = (entriesInFlight: Array<Entry>, lifting: LiftingState): number => {
-  const lift = lifting.lift;
+const getActiveAttemptNumber = (entriesInFlight: Array<Entry>, lift: Lift, overrideAttempt: number | null): number => {
   const fieldKg = liftToAttemptFieldName(lift);
   const fieldStatus = liftToStatusFieldName(lift);
 
   // Allow manual override.
-  if (lifting.overrideAttempt !== null) {
-    return Number(lifting.overrideAttempt);
+  if (overrideAttempt !== null) {
+    return Number(overrideAttempt);
   }
 
   // Iterate in reverse, looking for the earliest attempt that hasn't been lifted.
@@ -156,12 +156,7 @@ export const orderEntriesByAttempt = (
 };
 
 // Returns a copy of the entries in lifting order for the current attempt.
-const orderEntriesForAttempt = (
-  entriesInFlight: Array<Entry>,
-  lifting: LiftingState,
-  attemptOneIndexed: number
-): Array<Entry> => {
-  const lift = lifting.lift;
+const orderEntriesForAttempt = (entriesInFlight: Array<Entry>, lift: Lift, attemptOneIndexed: number): Array<Entry> => {
   const fieldKg = liftToAttemptFieldName(lift);
 
   const attemptZeroIndexed = attemptOneIndexed - 1;
@@ -207,16 +202,16 @@ const orderEntriesForAttempt = (
 // In the ordered entries, the earliest lifter that hasn't gone yet is going.
 // This can be manually overridden by UI controls.
 const getCurrentEntryId = (
-  lifting: LiftingState,
+  lift: Lift,
+  overrideEntryId: number | null,
   orderedEntries: Array<Entry>,
   attemptOneIndexed: number
 ): number | null => {
-  const lift = lifting.lift;
   const fieldKg = liftToAttemptFieldName(lift);
   const fieldStatus = liftToStatusFieldName(lift);
 
-  if (lifting.overrideEntryId !== null) {
-    return Number(lifting.overrideEntryId);
+  if (overrideEntryId !== null) {
+    return Number(overrideEntryId);
   }
 
   for (let i = 0; i < orderedEntries.length; i++) {
@@ -236,12 +231,11 @@ type NextEntryInfo = {
 
 // Returns either an Object of {entryId, attemptOneIndexed}, or null.
 const getNextEntryInfo = (
-  lifting: LiftingState,
+  lift: Lift,
   currentEntryId: number | null,
   orderedEntries: Array<Entry>,
   attemptOneIndexed: number
 ): NextEntryInfo | null => {
-  const lift = lifting.lift;
   const fieldKg = liftToAttemptFieldName(lift);
   const fieldStatus = liftToStatusFieldName(lift);
 
@@ -289,12 +283,32 @@ const getNextEntryInfo = (
   return null;
 };
 
+// Returns the next lift. If the current lift is deadlift, there is no next so just return deadlift
+export const getNextLiftType = (lift: Lift): Lift => {
+  switch (lift) {
+    case "S":
+      return "B";
+    case "B":
+      return "D";
+    case "D":
+      return "D";
+    default:
+      checkExhausted(lift);
+      return "D";
+  }
+};
+
 // Main application logic. Resolves the LiftingState to a LiftingOrder.
-export const getLiftingOrder = (entriesInFlight: Array<Entry>, lifting: LiftingState): LiftingOrder => {
-  const attemptOneIndexed = getActiveAttemptNumber(entriesInFlight, lifting);
-  const orderedEntries = orderEntriesForAttempt(entriesInFlight, lifting, attemptOneIndexed);
-  const currentEntryId = getCurrentEntryId(lifting, orderedEntries, attemptOneIndexed);
-  const nextEntryInfo = getNextEntryInfo(lifting, currentEntryId, orderedEntries, attemptOneIndexed);
+export const getLiftingOrder = (
+  entriesInFlight: Array<Entry>,
+  lift: Lift,
+  overrideAttempt: number | null,
+  overrideEntryId: number | null
+): LiftingOrder => {
+  const attemptOneIndexed = getActiveAttemptNumber(entriesInFlight, lift, overrideAttempt);
+  const orderedEntries = orderEntriesForAttempt(entriesInFlight, lift, attemptOneIndexed);
+  const currentEntryId = getCurrentEntryId(lift, overrideEntryId, orderedEntries, attemptOneIndexed);
+  const nextEntryInfo = getNextEntryInfo(lift, currentEntryId, orderedEntries, attemptOneIndexed);
 
   return {
     orderedEntries: orderedEntries,
