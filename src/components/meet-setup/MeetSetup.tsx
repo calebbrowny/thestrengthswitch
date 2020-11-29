@@ -38,6 +38,7 @@ import DivisionSelect from "./DivisionSelect";
 import WeightClassesSelect from "./WeightClassesSelect";
 import BarAndCollarsWeightKg from "./BarAndCollarsWeightKg";
 import Plates from "./Plates";
+import AttemptHandinTimer from "./AttemptHandinTimer";
 import YesNoButton from "../common/YesNoButton";
 
 import { getString } from "../../logic/strings";
@@ -272,6 +273,11 @@ class MeetSetup extends React.Component<Props, InternalState> {
                     no={stringNo}
                   />
                 </FormGroup>
+
+                <AttemptHandinTimer
+                  key={this.state.ticker + "-attempt-handin-timer"}
+                  onChange={() => this.setState({ ticker: this.state.ticker + 1 })}
+                />
               </Card.Body>
             </Card>
           </Col>

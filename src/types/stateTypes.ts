@@ -48,6 +48,8 @@ export type MeetState = {
   readonly formula: Formula;
   readonly combineSleevesAndWraps: boolean;
   readonly allow4thAttempts: boolean;
+  readonly enableAttemptHandinTimer: boolean;
+  readonly attemptHandinTimeout: number;
 
   // Weights and Loading Setup.
   readonly inKg: boolean;
