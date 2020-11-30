@@ -1,3 +1,4 @@
+/* eslint-disable prettier/prettier */
 // vim: set ts=2 sts=2 sw=2 et:
 //
 // This file is part of OpenLifter, simple Powerlifting meet software.
@@ -37,6 +38,8 @@ import { Dispatch } from "redux";
 interface StateProps {
   inKg: boolean;
   language: Language;
+  attemptHandinTimeout: number;
+  enableAttemptHandinTimer: boolean;
 }
 
 interface OwnProps {
@@ -55,6 +58,7 @@ type Props = StateProps & OwnProps & DispatchProps;
 interface InternalState {
   lastGoodValue: string;
   value: string;
+  timeLeft: number;
 }
 
 class AttemptInput extends React.Component<Props, InternalState> {
@@ -66,19 +70,55 @@ class AttemptInput extends React.Component<Props, InternalState> {
     this.handleChange = this.handleChange.bind(this);
     this.handleBlur = this.handleBlur.bind(this);
 
+    const fieldStatus = liftToStatusFieldName(this.props.lift);
+    const attempt: number = this.props.attemptOneIndexed - 1;
     const fieldKg = liftToAttemptFieldName(this.props.lift);
-    const weightKg: number = this.props.entry[fieldKg][this.props.attemptOneIndexed - 1];
+    const weightKg: number = this.props.entry[fieldKg][attempt];
 
     let weightStr = "";
+    let timeLeft = -1;
     if (weightKg !== 0) {
       weightStr = displayWeight(this.props.inKg ? weightKg : kg2lbs(weightKg), this.props.language);
+    } else if (this.props.enableAttemptHandinTimer) {
+      if (attempt > 0 && this.props.entry[fieldStatus][attempt - 1] !== 0) {
+        const lastAttemptKg = this.props.entry[fieldKg][attempt - 1];
+        const lastAttemptStatus = this.props.entry[fieldStatus][attempt - 1];
+        const extraWeight = lastAttemptStatus == 1 ? (this.props.inKg ? 2.5 : 5) : 0;
+        const lastWeightKg = lastAttemptKg + extraWeight;
+
+        const GRACE = 1000; // to show 0s before timeout
+        const seconds = this.props.attemptHandinTimeout * 1000 + GRACE;
+        const interval: NodeJS.Timeout = setInterval(this.countDown, 1000);
+        setTimeout(this.setToDefault.bind(this, lastWeightKg, interval), seconds);
+        timeLeft = this.props.attemptHandinTimeout;
+      }
     }
 
     this.state = {
       lastGoodValue: weightStr,
       value: weightStr,
+      timeLeft: timeLeft,
     };
   }
+
+  countDown = () => {
+    this.setState({
+      timeLeft: this.state.timeLeft - 1,
+    });
+  };
+
+  setToDefault = (weightKg: number, interval: NodeJS.Timeout) => {
+    clearInterval(interval);
+    if (this.state.value) {
+      return;
+    }
+    const weightStr = displayWeight(this.props.inKg ? weightKg : kg2lbs(weightKg), this.props.language);
+    this.setState({
+      lastGoodValue: weightStr,
+      value: weightStr,
+    });
+    this.handleBlur();
+  };
 
   validate = (): Validation => {
     let { value } = this.state;
@@ -170,7 +210,7 @@ class AttemptInput extends React.Component<Props, InternalState> {
         <Form.Control
           id={this.props.id}
           type="text"
-          placeholder=""
+          placeholder={this.state.timeLeft > -1 ? this.state.timeLeft.toString() + "s" : ""}
           value={this.state.value}
           onKeyDown={this.handleKeyDown}
           onChange={this.handleChange}
@@ -189,6 +229,8 @@ class AttemptInput extends React.Component<Props, InternalState> {
 const mapStateToProps = (state: GlobalState): StateProps => ({
   inKg: state.meet.inKg,
   language: state.language,
+  attemptHandinTimeout: state.meet.attemptHandinTimeout,
+  enableAttemptHandinTimer: state.meet.enableAttemptHandinTimer,
 });
 
 const mapDispatchToProps = (dispatch: Dispatch): DispatchProps => ({

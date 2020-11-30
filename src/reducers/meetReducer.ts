@@ -82,6 +82,8 @@ const initialState: MeetState = {
   ageCoefficients: "FosterMcCulloch",
   combineSleevesAndWraps: false,
   allow4thAttempts: true,
+  enableAttemptHandinTimer: false,
+  attemptHandinTimeout: 60,
 
   // Weights and Loading Setup.
   inKg: true,
