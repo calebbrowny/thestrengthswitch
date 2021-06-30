@@ -18,7 +18,7 @@
 
 // Exports registration data to a CSV file.
 
-import { csvDate, csvString, Csv } from "./csv";
+import { Csv, csvDate, csvString } from "./csv";
 import { getString, localizeEquipment, localizeEvent, localizeFlight, localizeSex } from "../strings";
 
 import { Language } from "../../types/dataTypes";
@@ -49,6 +49,9 @@ export const makeRegistrationsCsv = (registration: RegistrationState, language: 
   const col_age = getString("import.column-age", language);
   const col_squatRackInfo = getString("import.column-squatRack", language);
   const col_benchRackInfo = getString("import.column-benchRack", language);
+  const col_squatOpener = getString("import.column-squatOpener", language);
+  const col_benchOpener = getString("import.column-benchOpener", language);
+  const col_deadliftOpener = getString("import.column-deadliftOpener", language);
   const col_memberid = getString("import.column-memberid", language);
   const col_country = getString("import.column-country", language);
   const col_state = getString("import.column-state", language);
@@ -60,7 +63,16 @@ export const makeRegistrationsCsv = (registration: RegistrationState, language: 
 
   csv.appendColumns([col_day, col_platform, col_flight, col_name, col_sex, col_equipment]);
   csv.appendColumns([col_division1, col_event1]); // Base cases. Others inserted by need.
-  csv.appendColumns([col_birthdate, col_age, col_squatRackInfo, col_benchRackInfo, col_memberid]);
+  csv.appendColumns([
+    col_birthdate,
+    col_age,
+    col_squatRackInfo,
+    col_benchRackInfo,
+    col_memberid,
+    col_squatOpener,
+    col_benchOpener,
+    col_deadliftOpener,
+  ]);
   csv.appendColumns([col_country, col_state, col_lot, col_guest, col_team, col_instagram, col_notes]);
 
   for (let i = 0; i < registration.entries.length; ++i) {
@@ -78,6 +90,9 @@ export const makeRegistrationsCsv = (registration: RegistrationState, language: 
     row[csv.index(col_squatRackInfo)] = csvString(entry.squatRackInfo);
     row[csv.index(col_benchRackInfo)] = csvString(entry.benchRackInfo);
     row[csv.index(col_memberid)] = csvString(entry.memberId);
+    row[csv.index(col_squatOpener)] = csvString(entry.squatKg[0]);
+    row[csv.index(col_benchOpener)] = csvString(entry.benchKg[0]);
+    row[csv.index(col_deadliftOpener)] = csvString(entry.deadliftKg[0]);
     row[csv.index(col_country)] = csvString(entry.country);
     row[csv.index(col_state)] = csvString(entry.state);
     row[csv.index(col_lot)] = csvString(entry.lot);

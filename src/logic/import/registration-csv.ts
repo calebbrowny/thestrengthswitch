@@ -20,11 +20,11 @@
 // The CSV format is very strict: no double-quotes allowed, commas are always
 // separators, and the format of each field must exactly match our internal format.
 
-import { csvDate, Csv, getSpreadsheetColumnName } from "../export/csv";
+import { Csv, csvDate, getSpreadsheetColumnName } from "../export/csv";
 import { newDefaultEntry } from "../entry";
 
-import { parseInteger, parseDate } from "../parsers";
-import { getString, delocalizeEquipment, delocalizeEvent, delocalizeFlight, delocalizeSex } from "../strings";
+import { parseDate, parseInteger } from "../parsers";
+import { delocalizeEquipment, delocalizeEvent, delocalizeFlight, delocalizeSex, getString } from "../strings";
 import { displayNumber } from "../units";
 
 import { Entry, Language } from "../../types/dataTypes";
@@ -55,6 +55,9 @@ export const makeExampleRegistrationsCsv = (language: Language): string => {
   const age = getString("import.column-age", language);
   const squatRackInfo = getString("import.column-squatRack", language);
   const benchRackInfo = getString("import.column-benchRack", language);
+  const squatOpener = getString("import.column-squatOpener", language);
+  const benchOpener = getString("import.column-benchOpener", language);
+  const deadliftOpener = getString("import.column-deadliftOpener", language);
   const memberid = getString("import.column-memberid", language);
   const country = getString("import.column-country", language);
   const state = getString("import.column-state", language);
@@ -85,6 +88,9 @@ export const makeExampleRegistrationsCsv = (language: Language): string => {
   // Intentionally blank: csv.rows[0][csv.index(age)]
   csv.rows[0][csv.index(squatRackInfo)] = "13";
   csv.rows[0][csv.index(benchRackInfo)] = "7/16";
+  csv.rows[0][csv.index(squatOpener)] = "45.2";
+  csv.rows[0][csv.index(benchOpener)] = "45.2";
+  csv.rows[0][csv.index(deadliftOpener)] = "45.2";
   // Intentionally blank: csv.rows[0][csv.index(memberid)]
   csv.rows[0][csv.index(country)] = getString("import.example-country", language);
   csv.rows[0][csv.index(state)] = getString("import.example-state", language);
@@ -128,6 +134,9 @@ export const loadRegistrations = (state: GlobalState, csv: Csv, language: Langua
   const col_age = getString("import.column-age", language);
   const col_squatRackInfo = getString("import.column-squatRack", language);
   const col_benchRackInfo = getString("import.column-benchRack", language);
+  const col_squatOpener = getString("import.column-squatOpener", language);
+  const col_benchOpener = getString("import.column-benchOpener", language);
+  const col_deadliftOpener = getString("import.column-deadliftOpener", language);
   const col_memberid = getString("import.column-memberid", language);
   const col_country = getString("import.column-country", language);
   const col_state = getString("import.column-state", language);
@@ -161,6 +170,9 @@ export const loadRegistrations = (state: GlobalState, csv: Csv, language: Langua
     col_age,
     col_squatRackInfo,
     col_benchRackInfo,
+    col_squatOpener,
+    col_benchOpener,
+    col_deadliftOpener,
     col_memberid,
     col_country,
     col_state,
@@ -435,6 +447,12 @@ export const loadRegistrations = (state: GlobalState, csv: Csv, language: Langua
         entry.squatRackInfo = val;
       } else if (fieldname === col_benchRackInfo) {
         entry.benchRackInfo = val;
+      } else if (fieldname === col_squatOpener) {
+        entry.squatKg[0] = parseFloat(val);
+      } else if (fieldname === col_benchOpener) {
+        entry.benchKg[0] = parseFloat(val);
+      } else if (fieldname === col_deadliftOpener) {
+        entry.deadliftKg[0] = parseFloat(val);
       } else if (fieldname === col_memberid) {
         entry.memberId = val;
       } else if (fieldname === col_country) {
