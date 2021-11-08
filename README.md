@@ -71,3 +71,12 @@ Official builds are permanently stored at https://www.openlifter.com/releases/ i
 5. Fully reset the repo: `make clean && rm -rf public && git reset --hard HEAD`
 6. `git add releases/x.y && git commit`
 7. Done! Now you can build `website/` and it should include that release. You'll probably have to update the website text and include the changelog on the releases/ page.
+
+## Docker
+
+```sh
+docker build -t openlifter .
+docker run -p 8080:80 openlifter
+```
+
+Access your OpenLifter instance at <http://localhost:8080/>.
