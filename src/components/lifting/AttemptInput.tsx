@@ -22,20 +22,29 @@ import React from "react";
 import { connect } from "react-redux";
 
 import Form from "react-bootstrap/Form";
+import Toast from "react-bootstrap/Toast";
 
 import { liftToAttemptFieldName, liftToStatusFieldName } from "../../logic/entry";
 import { enterAttempt } from "../../actions/liftingActions";
 import { kg2lbs, lbs2kg, string2number, displayWeight } from "../../logic/units";
+import { checkWeightLoadable } from "../../logic/barLoad";
 
-import { Entry, Language, Lift, Validation } from "../../types/dataTypes";
-import { GlobalState } from "../../types/stateTypes";
+import { Entry, Language, Lift, Validation, ValidationMessage, Plate } from "../../types/dataTypes";
+import { GlobalState, LiftingState } from "../../types/stateTypes";
 
-import styles from "./LiftingTable.module.scss";
+import stylesLiftingTable from "./LiftingTable.module.scss";
+import stylesNotificationToast from "../common/NotificationToast.module.scss";
+
 import { Dispatch } from "redux";
 
 interface StateProps {
   inKg: boolean;
   language: Language;
+  squatBarAndCollarsWeightKg: number;
+  benchBarAndCollarsWeightKg: number;
+  deadliftBarAndCollarsWeightKg: number;
+  lifting: LiftingState;
+  plates: ReadonlyArray<Plate>;
 }
 
 interface OwnProps {
@@ -54,13 +63,18 @@ type Props = StateProps & OwnProps & DispatchProps;
 interface InternalState {
   lastGoodValue: string;
   value: string;
+  validationStatus: Validation;
+  validationMessage: ValidationMessage;
+  validationToastVisible: boolean;
 }
 
 class AttemptInput extends React.Component<Props, InternalState> {
   constructor(props: Props) {
     super(props);
 
+    this.getBarAndCollarsWeightKg = this.getBarAndCollarsWeightKg.bind(this);
     this.validate = this.validate.bind(this);
+    this.hideValidationToast = this.hideValidationToast.bind(this);
     this.handleKeyDown = this.handleKeyDown.bind(this);
     this.handleChange = this.handleChange.bind(this);
     this.handleBlur = this.handleBlur.bind(this);
@@ -76,12 +90,28 @@ class AttemptInput extends React.Component<Props, InternalState> {
     this.state = {
       lastGoodValue: weightStr,
       value: weightStr,
+      validationStatus: null,
+      validationMessage: "",
+      validationToastVisible: false,
     };
   }
 
-  validate = (): Validation => {
+  getBarAndCollarsWeightKg = (): number => {
+    switch (this.props.lifting.lift) {
+      case "S":
+        return this.props.squatBarAndCollarsWeightKg;
+      case "B":
+        return this.props.benchBarAndCollarsWeightKg;
+      case "D":
+        return this.props.deadliftBarAndCollarsWeightKg;
+      default:
+        return 0;
+    }
+  };
+
+  validate = (): [Validation, ValidationMessage] => {
     let { value } = this.state;
-    if (value === "") return null;
+    if (value === "") return [null, null];
 
     // Allow use of commas as decimal separator.
     value = value.replace(",", ".");
@@ -89,9 +119,9 @@ class AttemptInput extends React.Component<Props, InternalState> {
     // Handle all errors before all warnings.
     // Check that the input is a number.
     const asNumber = Number(value);
-    if (isNaN(asNumber)) return "error";
-    if (!isFinite(asNumber)) return "error";
-    if (asNumber < 0) return "error";
+    if (isNaN(asNumber)) return ["error", value + " is not a number"];
+    if (!isFinite(asNumber)) return ["error", asNumber + " is not fininte"];
+    if (asNumber < 0) return ["error", asNumber + " is negative"];
 
     // The bar weight must be monotonically increasing between attempts.
     if (this.props.attemptOneIndexed > 1) {
@@ -108,22 +138,48 @@ class AttemptInput extends React.Component<Props, InternalState> {
         const prevWeightKg = entry[fieldKg][i];
 
         // Disallow this weight if it's a decrease from a previous attempt.
-        if (prevWeightKg > asKg) return "error";
+        if (prevWeightKg > asKg) return ["error", "Attempt entered is less than previous attempt"];
 
         if (prevWeightKg === asKg) {
           const prevStatus = entry[fieldStatus][i];
 
           // Disallow this weight if it was already successfully lifted.
-          if (prevStatus === 1) return "error";
+          if (prevStatus === 1) return ["error", "Attempt has already been successfully lifted"];
 
           // If the weight is a repeat but has no status, allow it, but complain.
-          if (prevStatus === 0) return "warning";
+          if (prevStatus === 0) return ["warning", "Attempt has already been entered, but has no status"];
         }
       }
     }
 
-    if (asNumber % 2.5 !== 0) return "warning";
-    return null;
+    // check to see if there are any errors in plate loading
+    // this is a warning and not an error, in case comp crew is going
+    // to use extra plates or a special bar incidentally for this lift
+    const margin = checkWeightLoadable(asNumber, this.getBarAndCollarsWeightKg(), this.props.plates, this.props.inKg);
+    if (margin > 0) {
+      const lower: number = asNumber - margin;
+      const upper: number = asNumber + margin;
+      return [
+        "warning",
+        "Attempt " +
+          asNumber +
+          " cannot be loaded with configured plate set, nearest valid weights are " +
+          lower +
+          " and " +
+          upper,
+      ];
+    }
+
+    //TODO - this probably needs to become a rule option so we don't bug the user
+    //if they run eg: a WP comp or other atypical round based lifiting event
+    //check this last because it's the least grave
+    if (asNumber % 2.5 !== 0)
+      return [
+        "warning",
+        "Attempt " + asNumber + " is not a multiple of 2.5kg, usually this should only be allowed for record attempts",
+      ];
+
+    return [null, null];
   };
 
   handleKeyDown = (event: React.KeyboardEvent<HTMLInputElement>) => {
@@ -146,7 +202,18 @@ class AttemptInput extends React.Component<Props, InternalState> {
   };
 
   handleBlur = () => {
-    if (this.validate() === "error") {
+    const [validationStatus, validationMessage] = this.validate();
+
+    this.setState({ validationStatus: validationStatus });
+    this.setState({ validationMessage: validationMessage });
+
+    if (validationStatus === "error" || validationStatus === "warning") {
+      this.setState({ validationToastVisible: true });
+    } else {
+      this.setState({ validationToastVisible: false });
+    }
+
+    if (validationStatus === "error") {
       this.setState({ value: this.state.lastGoodValue });
       return;
     }
@@ -161,8 +228,14 @@ class AttemptInput extends React.Component<Props, InternalState> {
     this.setState({ lastGoodValue: this.state.value });
   };
 
+  hideValidationToast = () => {
+    this.setState({ validationToastVisible: false });
+    return;
+  };
+
   render() {
-    const validation: Validation = this.validate();
+    const validationToastHeaderName =
+      this.state.validationStatus !== null ? this.state.validationStatus.toUpperCase() : "";
 
     return (
       <Form.Group style={{ marginBottom: 0 }}>
@@ -175,11 +248,31 @@ class AttemptInput extends React.Component<Props, InternalState> {
           onChange={this.handleChange}
           onBlur={this.handleBlur}
           // Nothing for Valid == we don't want borders.
-          isInvalid={validation === "error"}
-          // Special rules in the _openlifter.scss override warning styles.
+          isInvalid={this.state.validationStatus === "error"}
+          // Special rules in the _openlifter.scss override warning styles
           // Makes the borders look normal but shows a yellow background.
-          className={(validation === "warning" ? "is-warning " : "") + styles.attemptInput + " attempt-input"}
+          className={
+            (this.state.validationStatus === "warning" ? "is-warning " : "") +
+            stylesLiftingTable.attemptInput +
+            " attempt-input"
+          }
         />
+        <Toast
+          show={this.state.validationToastVisible}
+          onClose={this.hideValidationToast}
+          className={
+            stylesNotificationToast.notification_toast +
+            " " +
+            (this.state.validationStatus === "warning"
+              ? stylesNotificationToast.warning_toast
+              : stylesNotificationToast.error_toast)
+          }
+        >
+          <Toast.Header>
+            <strong>{validationToastHeaderName}</strong>
+          </Toast.Header>
+          <Toast.Body>{this.state.validationMessage}</Toast.Body>
+        </Toast>
       </Form.Group>
     );
   }
@@ -188,6 +281,11 @@ class AttemptInput extends React.Component<Props, InternalState> {
 const mapStateToProps = (state: GlobalState): StateProps => ({
   inKg: state.meet.inKg,
   language: state.language,
+  squatBarAndCollarsWeightKg: state.meet.squatBarAndCollarsWeightKg,
+  benchBarAndCollarsWeightKg: state.meet.benchBarAndCollarsWeightKg,
+  deadliftBarAndCollarsWeightKg: state.meet.deadliftBarAndCollarsWeightKg,
+  lifting: state.lifting,
+  plates: state.meet.plates,
 });
 
 const mapDispatchToProps = (dispatch: Dispatch): DispatchProps => ({

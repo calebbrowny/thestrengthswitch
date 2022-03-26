@@ -75,6 +75,26 @@ export const selectPlates = (
   return loading;
 };
 
+//return the margin between the weight specified and the nearest
+//loadable weight
+export const checkWeightLoadable = (
+  weight: number,
+  barAndCollarsWeightKg: number,
+  plates: ReadonlyArray<Plate>,
+  inKg: boolean
+) => {
+  const loading = selectPlates(weight, barAndCollarsWeightKg, plates, inKg);
+  for (let i = 0; i < loading.length; i++) {
+    if (loading[i].weightAny < 0) {
+      // how far away are we from a valid weight?
+      // flip the plate value back to positive and make it a pair
+      const margin: number = loading[i].weightAny * -2;
+      return margin;
+    }
+  }
+  return 0;
+};
+
 // Helper function: like Array.findIndex(), but starting from a specific index.
 const findWeightFrom = (loading: Array<LoadedPlate>, startFrom: number, weight: number): number => {
   for (let i = startFrom; i < loading.length; i++) {

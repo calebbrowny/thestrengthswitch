@@ -37,6 +37,9 @@ $color-light-red-tint-stripe: #ffe3e3;
 $color-light-green-tint: #eeffee;
 $color-light-green-tint-stripe: #e3ffe3;
 
+$warning: #ffc107; 
+$danger: #dc3545; 
+
 $border-rounding: 8px;
 
 
@@ -135,4 +138,23 @@ input.attemptInput {
   border-radius: 0px;
   height: $row-height;
   padding-left: $cell-left-padding;
+}
+
+.notification_toast {
+  position: fixed;
+  bottom: 5%;
+  right: 5%;
+  height: 15%;
+  width: 30%;
+  text-align: center;
+  z-index: 100;
+}
+
+.warning_toast {
+  background-color: $warning;
+}
+
+.error_toast {
+  background-color: $danger;
+  color: $color-light;
 }
