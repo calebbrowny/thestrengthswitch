@@ -139,22 +139,3 @@ input.attemptInput {
   height: $row-height;
   padding-left: $cell-left-padding;
 }
-
-.notification_toast {
-  position: fixed;
-  bottom: 5%;
-  right: 5%;
-  height: 15%;
-  width: 30%;
-  text-align: center;
-  z-index: 100;
-}
-
-.warning_toast {
-  background-color: $warning;
-}
-
-.error_toast {
-  background-color: $danger;
-  color: $color-light;
-}
