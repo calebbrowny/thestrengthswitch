@@ -97,10 +97,11 @@ const addEntriesRow = (
   meetDate: string,
   formula: Formula,
   entry: Entry,
-  index: number
+  index: number,
+  roundAttemptsTotal: boolean
 ) => {
   const unit: string = inKg ? "Kg" : "LBS";
-  const finalEventTotalKg = getFinalEventTotalKg(entry, category.event);
+  const finalEventTotalKg = getFinalEventTotalKg(entry, category.event, roundAttemptsTotal);
 
   // Helper functions to keep things one-liners below. Handles Kg/Lbs conversion.
   const weight = (kg: number): string => {
@@ -210,7 +211,8 @@ const makeEntriesCsv = (state: GlobalState): Csv => {
     state.meet.weightClassesKgWomen,
     state.meet.weightClassesKgMx,
     state.meet.combineSleevesAndWraps,
-    state.meet.combineSingleAndMulti
+    state.meet.combineSingleAndMulti,
+    state.meet.roundAttemptsTotal
   );
 
   const meet_date = state.meet.date;
@@ -220,7 +222,7 @@ const makeEntriesCsv = (state: GlobalState): Csv => {
     const { category, orderedEntries } = results[i];
 
     for (let j = 0; j < orderedEntries.length; j++) {
-      addEntriesRow(csv, category, inKg, meet_date, formula, orderedEntries[j], j);
+      addEntriesRow(csv, category, inKg, meet_date, formula, orderedEntries[j], j, state.meet.roundAttemptsTotal);
     }
   }
 

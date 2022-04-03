@@ -61,7 +61,8 @@ const sortByFormulaPlaceInCategory = (
   formula: Formula,
   ageCoefficients: AgeCoefficients,
   inKg: boolean,
-  meetDate: string
+  meetDate: string,
+  roundAttemptsTotal: boolean
 ): Array<Entry> => {
   // Make a map from Entry to initial index.
   const indexMap = new Map();
@@ -74,7 +75,7 @@ const sortByFormulaPlaceInCategory = (
   const memoizedPoints = new Array(entries.length);
   for (let i = 0; i < entries.length; i++) {
     const entry = entries[i];
-    const totalKg = getFinalEventTotalKg(entry, category.event);
+    const totalKg = getFinalEventTotalKg(entry, category.event, roundAttemptsTotal);
 
     memoizedPoints[i] = getAgeAdjustedPoints(ageCoefficients, meetDate, formula, entry, category.event, totalKg, inKg);
   }
@@ -173,7 +174,8 @@ export const getAllRankings = (
   combineSleevesAndWraps: boolean,
   combineSingleAndMulti: boolean,
   inKg: boolean,
-  meetDate: string
+  meetDate: string,
+  roundAttemptsTotal: boolean
 ): Array<PointsCategoryResults> => {
   // Generate a map from category to the entries within that category.
   // The map is populated by iterating over each entry and having the entry
@@ -211,7 +213,15 @@ export const getAllRankings = (
   const results = [];
   for (const [key, catEntries] of categoryMap) {
     const category = keyToCategory(key);
-    const orderedEntries = sortByFormulaPlaceInCategory(catEntries, category, formula, ageCoefficients, inKg, meetDate);
+    const orderedEntries = sortByFormulaPlaceInCategory(
+      catEntries,
+      category,
+      formula,
+      ageCoefficients,
+      inKg,
+      meetDate,
+      roundAttemptsTotal
+    );
     results.push({ category, orderedEntries });
   }
 

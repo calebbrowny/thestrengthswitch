@@ -62,6 +62,7 @@ interface DispatchProps {
   setCombineSleevesAndWraps: (bool: boolean) => void;
   setCombineSingleAndMulti: (bool: boolean) => void;
   setAllow4thAttempts: (bool: boolean) => void;
+  setRoundAttemptsTotal: (bool: boolean) => void;
   setInKg: (bool: boolean) => void;
   setShowAlternateUnits: (bool: boolean) => void;
   setFormula: (event: React.BaseSyntheticEvent) => void;
@@ -288,6 +289,21 @@ class MeetSetup extends React.Component<Props, InternalState> {
                     no={stringNo}
                   />
                 </FormGroup>
+
+                <FormGroup key={this.state.ticker + "-round-attempts-total"}>
+                  <YesNoButton
+                    label={
+                      <FormattedMessage
+                        id="meet-setup.round-attempts-total"
+                        defaultMessage="Round attempts down to nearest 2.5kg to calculate total?"
+                      />
+                    }
+                    value={this.props.meet.roundAttemptsTotal}
+                    setValue={this.props.setRoundAttemptsTotal}
+                    yes={stringYes}
+                    no={stringNo}
+                  />
+                </FormGroup>
               </Card.Body>
             </Card>
           </Col>
@@ -350,6 +366,7 @@ const mapDispatchToProps = (dispatch: Dispatch): DispatchProps => ({
   setCombineSleevesAndWraps: (bool) => dispatch(updateMeet({ combineSleevesAndWraps: bool })),
   setCombineSingleAndMulti: (bool) => dispatch(updateMeet({ combineSingleAndMulti: bool })),
   setAllow4thAttempts: (bool) => dispatch(updateMeet({ allow4thAttempts: bool })),
+  setRoundAttemptsTotal: (bool) => dispatch(updateMeet({ roundAttemptsTotal: bool })),
   setInKg: (bool) => dispatch(setInKg(bool)),
   setShowAlternateUnits: (bool) => dispatch(updateMeet({ showAlternateUnits: bool })),
   setFormula: (event) =>
