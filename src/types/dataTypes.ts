@@ -115,3 +115,5 @@ export type LiftingOrder = {
 
 // Type used for FormGroup validation.
 export type Validation = null | "success" | "warning" | "error";
+// some validators also return a message to be used in Toasts
+export type ValidationMessage = null | string;

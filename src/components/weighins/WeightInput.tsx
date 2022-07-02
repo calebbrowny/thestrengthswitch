@@ -26,17 +26,21 @@ import { connect } from "react-redux";
 
 import FormControl from "react-bootstrap/FormControl";
 import FormGroup from "react-bootstrap/FormGroup";
+import Toast from "react-bootstrap/Toast";
 
 import { updateRegistration } from "../../actions/registrationActions";
 import { enterAttempt } from "../../actions/liftingActions";
 
 import { liftToAttemptFieldName } from "../../logic/entry";
 import { kg2lbs, lbs2kg, string2number, displayWeight } from "../../logic/units";
+import { checkWeightLoadable } from "../../logic/barLoad";
 
-import { Entry, Language, Lift, Validation } from "../../types/dataTypes";
+import { Entry, Language, Lift, Validation, ValidationMessage, Plate } from "../../types/dataTypes";
 import { GlobalState } from "../../types/stateTypes";
 import { assertString } from "../../types/utils";
 import { Dispatch } from "redux";
+
+import stylesNotificationToast from "../common/NotificationToast.module.scss";
 
 interface OwnProps {
   id: number; // The EntryID.
@@ -58,6 +62,10 @@ interface StateProps {
   inKg: boolean;
   weightKg: number;
   language: Language;
+  squatBarAndCollarsWeightKg: number;
+  benchBarAndCollarsWeightKg: number;
+  deadliftBarAndCollarsWeightKg: number;
+  plates: ReadonlyArray<Plate>;
 }
 
 interface DispatchProps {
@@ -68,15 +76,20 @@ interface DispatchProps {
 type Props = OwnProps & StateProps & DispatchProps;
 
 interface InternalState {
+  validationStatus: Validation;
+  validationMessage: ValidationMessage;
+  validationToastVisible: boolean;
   weightStr: string;
 }
 
 class WeightInput extends React.Component<Props, InternalState> {
   constructor(props: Props) {
     super(props);
+    this.getBarAndCollarsWeightKg = this.getBarAndCollarsWeightKg.bind(this);
     this.validate = this.validate.bind(this);
     this.handleChange = this.handleChange.bind(this);
     this.handleBlur = this.handleBlur.bind(this);
+    this.hideValidationToast = this.hideValidationToast.bind(this);
 
     let weight = this.props.weightKg;
     if (!this.props.inKg) {
@@ -88,17 +101,61 @@ class WeightInput extends React.Component<Props, InternalState> {
     this.state = {
       // Prefer displaying an empty string to 0.0.
       weightStr: weight === 0.0 ? "" : displayWeight(weight, props.language),
+      validationStatus: null,
+      validationMessage: "",
+      validationToastVisible: false,
     };
   }
 
-  validate = (): Validation => {
-    const weightNum = string2number(this.state.weightStr);
-    if (isNaN(weightNum) || weightNum < 0) return "error";
-    if (this.props.multipleOf !== undefined && weightNum % this.props.multipleOf !== 0.0) {
-      return "warning";
+  getBarAndCollarsWeightKg = (): number => {
+    switch (this.props.lift) {
+      case "S":
+        return this.props.squatBarAndCollarsWeightKg;
+      case "B":
+        return this.props.benchBarAndCollarsWeightKg;
+      case "D":
+        return this.props.deadliftBarAndCollarsWeightKg;
+      default:
+        return 0;
     }
-    if (this.state.weightStr.length > 0) return "success";
-    return null;
+  };
+
+  validate = (): [Validation, ValidationMessage] => {
+    const weightNum = string2number(this.state.weightStr);
+    if (isNaN(weightNum)) return ["error", this.state.weightStr + " is not a number"];
+    if (weightNum < 0) return ["error", weightNum + " is negative"];
+
+    // check to see if there are any errors in plate loading
+    // this is a warning and not an error, in case comp crew is going
+    // to use extra plates or a special bar incidentally for this lift
+    const margin = checkWeightLoadable(weightNum, this.getBarAndCollarsWeightKg(), this.props.plates, this.props.inKg);
+    if (margin > 0) {
+      const lower: number = weightNum - margin;
+      const upper: number = weightNum + margin;
+      return [
+        "warning",
+        "Attempt " +
+          weightNum +
+          " cannot be loaded with configured plate set, nearest valid weights are " +
+          lower +
+          " and " +
+          upper,
+      ];
+    }
+
+    if (this.props.multipleOf !== undefined && weightNum % this.props.multipleOf !== 0.0) {
+      return [
+        "warning",
+        "Attempt " +
+          weightNum +
+          " is not a multiple of " +
+          this.props.multipleOf +
+          ", usually this should only be allowed for record attempts",
+      ];
+    }
+
+    if (this.state.weightStr.length > 0) return ["success", null];
+    return [null, null];
   };
 
   // Update the internal state, used for validation.
@@ -113,7 +170,18 @@ class WeightInput extends React.Component<Props, InternalState> {
   handleBlur = (event: React.FocusEvent<HTMLInputElement>) => {
     const weightNum = string2number(event.currentTarget.value);
 
-    if (this.validate() === "error") {
+    const [validationStatus, validationMessage] = this.validate();
+
+    this.setState({ validationStatus: validationStatus });
+    this.setState({ validationMessage: validationMessage });
+
+    if (validationStatus === "error" || validationStatus === "warning") {
+      this.setState({ validationToastVisible: true });
+    } else {
+      this.setState({ validationToastVisible: false });
+    }
+
+    if (validationStatus === "error") {
       return;
     }
 
@@ -135,11 +203,18 @@ class WeightInput extends React.Component<Props, InternalState> {
     }
   };
 
+  hideValidationToast = () => {
+    this.setState({ validationToastVisible: false });
+    return;
+  };
+
   render() {
     // FormGroup provides a default padding of 15, but FormGroup is only being
     // used here to accept a validationState. It's not really a group.
     const undoDefaultPadding = { marginBottom: "0" };
-    const validation: Validation = this.validate();
+
+    const validationToastHeaderName =
+      this.state.validationStatus !== null ? this.state.validationStatus.toUpperCase() : "";
 
     return (
       <FormGroup style={undoDefaultPadding}>
@@ -150,10 +225,26 @@ class WeightInput extends React.Component<Props, InternalState> {
           value={this.state.weightStr}
           onChange={this.handleChange}
           onBlur={this.handleBlur}
-          isValid={validation === "success"}
-          isInvalid={validation === "error"}
-          className={validation === "warning" ? "is-warning" : undefined}
+          isValid={this.state.validationStatus === "success"}
+          isInvalid={this.state.validationStatus === "error"}
+          className={this.state.validationStatus === "warning" ? "is-warning" : undefined}
         />
+        <Toast
+          show={this.state.validationToastVisible}
+          onClose={this.hideValidationToast}
+          className={
+            stylesNotificationToast.notification_toast +
+            " " +
+            (this.state.validationStatus === "warning"
+              ? stylesNotificationToast.warning_toast
+              : stylesNotificationToast.error_toast)
+          }
+        >
+          <Toast.Header>
+            <strong>{validationToastHeaderName}</strong>
+          </Toast.Header>
+          <Toast.Body>{this.state.validationMessage}</Toast.Body>
+        </Toast>
       </FormGroup>
     );
   }
@@ -175,11 +266,14 @@ const mapStateToProps = (state: GlobalState, ownProps: OwnProps): StateProps => 
     const field = liftToAttemptFieldName(lift);
     weightKg = entry[field][attemptOneIndexed - 1];
   }
-
   return {
     inKg: state.meet.inKg,
     weightKg: weightKg,
     language: state.language,
+    squatBarAndCollarsWeightKg: state.meet.squatBarAndCollarsWeightKg,
+    benchBarAndCollarsWeightKg: state.meet.benchBarAndCollarsWeightKg,
+    deadliftBarAndCollarsWeightKg: state.meet.deadliftBarAndCollarsWeightKg,
+    plates: state.meet.plates,
   };
 };
 
