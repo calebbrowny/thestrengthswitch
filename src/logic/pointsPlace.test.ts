@@ -45,6 +45,47 @@ describe("getAllRankings", () => {
     };
   };
 
+  const entryFromOpenersFactory = (
+    equipment: Equipment,
+    squat1Kg: number,
+    bench1Kg: number,
+    deadlift1Kg: number,
+    bodyweightKg: number,
+    age: number
+  ): Entry => {
+    const squatStatus = Array<LiftStatus>(MAX_ATTEMPTS).fill(-1);
+    const squatKg = Array<number>(MAX_ATTEMPTS).fill(0);
+
+    squatStatus[0] = 1;
+    squatKg[0] = squat1Kg;
+
+    const benchStatus = Array<LiftStatus>(MAX_ATTEMPTS).fill(-1);
+    const benchKg = Array<number>(MAX_ATTEMPTS).fill(0);
+
+    benchStatus[0] = 1;
+    benchKg[0] = bench1Kg;
+
+    const deadliftStatus = Array<LiftStatus>(MAX_ATTEMPTS).fill(-1);
+    const deadliftKg = Array<number>(MAX_ATTEMPTS).fill(0);
+
+    deadliftStatus[0] = 1;
+    deadliftKg[0] = deadlift1Kg;
+
+    return {
+      ...newDefaultEntry(1),
+      events: ["SBD"],
+      equipment,
+      bodyweightKg,
+      squatKg,
+      squatStatus,
+      benchKg,
+      benchStatus,
+      deadliftKg,
+      deadliftStatus,
+      age,
+    };
+  };
+
   const entries = [
     entryFactory("Sleeves", 0, 100, 25),
     entryFactory("Sleeves", 300, 100, 25),
@@ -55,8 +96,13 @@ describe("getAllRankings", () => {
     entryFactory("Wraps", 301, 100, 25),
   ];
 
+  const totalRoundingEntries = [
+    entryFromOpenersFactory("Sleeves", 202, 202, 202, 80, 25),
+    entryFromOpenersFactory("Sleeves", 201, 201, 201, 79, 25),
+  ];
+
   it("get sleeves only total rankings", () => {
-    const rankings = getAllRankings(entries, "Total", "None", false, true, true, "2019-01-01");
+    const rankings = getAllRankings(entries, "Total", "None", false, true, true, "2019-01-01", false);
     expect(rankings).toEqual([
       {
         ...categoryFactory("M", "S", "Sleeves"),
@@ -76,8 +122,38 @@ describe("getAllRankings", () => {
     ]);
   });
 
+  // both totals should be 600kg with attempts rounded, meaning the lighter
+  // lifter ranks higher
+  it("get sleeves only total rankings with rounding", () => {
+    const rankings = getAllRankings(totalRoundingEntries, "Total", "None", false, true, true, "2019-01-01", true);
+    expect(rankings).toEqual([
+      {
+        ...categoryFactory("M", "SBD", "Sleeves"),
+        orderedEntries: [
+          entryFromOpenersFactory("Sleeves", 201, 201, 201, 79, 25),
+          entryFromOpenersFactory("Sleeves", 202, 202, 202, 80, 25),
+        ],
+      },
+    ]);
+  });
+
+  // totals should be 603kg @ 79kg and 606kg @ 80kg without rounding, meaning
+  // the heavier lifter ranks higher
+  it("get sleeves only total rankings without rounding", () => {
+    const rankings = getAllRankings(totalRoundingEntries, "Total", "None", false, true, true, "2019-01-01", false);
+    expect(rankings).toEqual([
+      {
+        ...categoryFactory("M", "SBD", "Sleeves"),
+        orderedEntries: [
+          entryFromOpenersFactory("Sleeves", 202, 202, 202, 80, 25),
+          entryFromOpenersFactory("Sleeves", 201, 201, 201, 79, 25),
+        ],
+      },
+    ]);
+  });
+
   it("get combined sleeves & wraps total rankings", () => {
-    const rankings = getAllRankings(entries, "Total", "None", true, true, true, "2019-01-01");
+    const rankings = getAllRankings(entries, "Total", "None", true, true, true, "2019-01-01", false);
     expect(rankings).toEqual([
       {
         ...categoryFactory("M", "S", "Wraps"),
@@ -95,7 +171,7 @@ describe("getAllRankings", () => {
   });
 
   it("get FosterMcCulloch total rankings", () => {
-    const rankings = getAllRankings(entries, "Total", "FosterMcCulloch", false, true, true, "2019-01-01");
+    const rankings = getAllRankings(entries, "Total", "FosterMcCulloch", false, true, true, "2019-01-01", false);
     expect(rankings).toEqual([
       {
         ...categoryFactory("M", "S", "Sleeves"),
@@ -116,7 +192,7 @@ describe("getAllRankings", () => {
   });
 
   it("get wilks rankings", () => {
-    const rankings = getAllRankings(entries, "Wilks", "None", false, true, true, "2019-01-01");
+    const rankings = getAllRankings(entries, "Wilks", "None", false, true, true, "2019-01-01", false);
     expect(rankings).toEqual([
       {
         ...categoryFactory("M", "S", "Sleeves"),

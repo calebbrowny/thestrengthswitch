@@ -150,27 +150,47 @@ export const getBest5DeadliftKg = (entry: Entry): number => {
   return best3DeadliftKg;
 };
 
+// return the value of the attempt that will be used to calculate the
+// total, either the exact value or the value rounded down to the nearest
+// 2.5kg
+export const attemptTotalValue = (attemptValue: number, roundAttemptsTotal: boolean): number => {
+  if (roundAttemptsTotal) {
+    return Math.floor(attemptValue / 2.5) * 2.5;
+  } else {
+    return attemptValue;
+  }
+};
+
 // The ProjectedTotal optimistically assumes that lifters will get *first* attempts
 // that have not yet been taken. It is used for calculating a total while lifters
 // are still squatting and benching.
 //
 // 2nd and 3rd attempts are treated normally, where they only count toward the
 // total if they have been successful.
-export const getProjectedTotalKg = (entry: Entry): number => {
+export const getProjectedTotalKg = (entry: Entry, roundAttemptsTotal: boolean): number => {
   let best3Squat = 0.0;
-  if (entry.squatStatus[0] >= 0) best3Squat = Math.max(best3Squat, entry.squatKg[0]);
-  if (entry.squatStatus[1] > 0) best3Squat = Math.max(best3Squat, entry.squatKg[1]);
-  if (entry.squatStatus[2] > 0) best3Squat = Math.max(best3Squat, entry.squatKg[2]);
+  if (entry.squatStatus[0] >= 0)
+    best3Squat = attemptTotalValue(Math.max(best3Squat, entry.squatKg[0]), roundAttemptsTotal);
+  if (entry.squatStatus[1] > 0)
+    best3Squat = attemptTotalValue(Math.max(best3Squat, entry.squatKg[1]), roundAttemptsTotal);
+  if (entry.squatStatus[2] > 0)
+    best3Squat = attemptTotalValue(Math.max(best3Squat, entry.squatKg[2]), roundAttemptsTotal);
 
   let best3Bench = 0.0;
-  if (entry.benchStatus[0] >= 0) best3Bench = Math.max(best3Bench, entry.benchKg[0]);
-  if (entry.benchStatus[1] > 0) best3Bench = Math.max(best3Bench, entry.benchKg[1]);
-  if (entry.benchStatus[2] > 0) best3Bench = Math.max(best3Bench, entry.benchKg[2]);
+  if (entry.benchStatus[0] >= 0)
+    best3Bench = attemptTotalValue(Math.max(best3Bench, entry.benchKg[0]), roundAttemptsTotal);
+  if (entry.benchStatus[1] > 0)
+    best3Bench = attemptTotalValue(Math.max(best3Bench, entry.benchKg[1]), roundAttemptsTotal);
+  if (entry.benchStatus[2] > 0)
+    best3Bench = attemptTotalValue(Math.max(best3Bench, entry.benchKg[2]), roundAttemptsTotal);
 
   let best3Dead = 0.0;
-  if (entry.deadliftStatus[0] >= 0) best3Dead = Math.max(best3Dead, entry.deadliftKg[0]);
-  if (entry.deadliftStatus[1] > 0) best3Dead = Math.max(best3Dead, entry.deadliftKg[1]);
-  if (entry.deadliftStatus[2] > 0) best3Dead = Math.max(best3Dead, entry.deadliftKg[2]);
+  if (entry.deadliftStatus[0] >= 0)
+    best3Dead = attemptTotalValue(Math.max(best3Dead, entry.deadliftKg[0]), roundAttemptsTotal);
+  if (entry.deadliftStatus[1] > 0)
+    best3Dead = attemptTotalValue(Math.max(best3Dead, entry.deadliftKg[1]), roundAttemptsTotal);
+  if (entry.deadliftStatus[2] > 0)
+    best3Dead = attemptTotalValue(Math.max(best3Dead, entry.deadliftKg[2]), roundAttemptsTotal);
 
   // If there was no attempted success for a single lift, return zero.
   if (best3Squat === 0 && entry.squatStatus[0] === -1) return 0.0;
@@ -180,26 +200,35 @@ export const getProjectedTotalKg = (entry: Entry): number => {
   return best3Squat + best3Bench + best3Dead;
 };
 
-export const getProjectedEventTotalKg = (entry: Entry, event: Event): number => {
+export const getProjectedEventTotalKg = (entry: Entry, event: Event, roundAttemptsTotal: boolean): number => {
   let best3Squat = 0.0;
   if (event.includes("S")) {
-    if (entry.squatStatus[0] >= 0) best3Squat = Math.max(best3Squat, entry.squatKg[0]);
-    if (entry.squatStatus[1] > 0) best3Squat = Math.max(best3Squat, entry.squatKg[1]);
-    if (entry.squatStatus[2] > 0) best3Squat = Math.max(best3Squat, entry.squatKg[2]);
+    if (entry.squatStatus[0] >= 0)
+      best3Squat = attemptTotalValue(Math.max(best3Squat, entry.squatKg[0]), roundAttemptsTotal);
+    if (entry.squatStatus[1] > 0)
+      best3Squat = attemptTotalValue(Math.max(best3Squat, entry.squatKg[1]), roundAttemptsTotal);
+    if (entry.squatStatus[2] > 0)
+      best3Squat = attemptTotalValue(Math.max(best3Squat, entry.squatKg[2]), roundAttemptsTotal);
   }
 
   let best3Bench = 0.0;
   if (event.includes("B")) {
-    if (entry.benchStatus[0] >= 0) best3Bench = Math.max(best3Bench, entry.benchKg[0]);
-    if (entry.benchStatus[1] > 0) best3Bench = Math.max(best3Bench, entry.benchKg[1]);
-    if (entry.benchStatus[2] > 0) best3Bench = Math.max(best3Bench, entry.benchKg[2]);
+    if (entry.benchStatus[0] >= 0)
+      best3Bench = attemptTotalValue(Math.max(best3Bench, entry.benchKg[0]), roundAttemptsTotal);
+    if (entry.benchStatus[1] > 0)
+      best3Bench = attemptTotalValue(Math.max(best3Bench, entry.benchKg[1]), roundAttemptsTotal);
+    if (entry.benchStatus[2] > 0)
+      best3Bench = attemptTotalValue(Math.max(best3Bench, entry.benchKg[2]), roundAttemptsTotal);
   }
 
   let best3Dead = 0.0;
   if (event.includes("D")) {
-    if (entry.deadliftStatus[0] >= 0) best3Dead = Math.max(best3Dead, entry.deadliftKg[0]);
-    if (entry.deadliftStatus[1] > 0) best3Dead = Math.max(best3Dead, entry.deadliftKg[1]);
-    if (entry.deadliftStatus[2] > 0) best3Dead = Math.max(best3Dead, entry.deadliftKg[2]);
+    if (entry.deadliftStatus[0] >= 0)
+      best3Dead = attemptTotalValue(Math.max(best3Dead, entry.deadliftKg[0]), roundAttemptsTotal);
+    if (entry.deadliftStatus[1] > 0)
+      best3Dead = attemptTotalValue(Math.max(best3Dead, entry.deadliftKg[1]), roundAttemptsTotal);
+    if (entry.deadliftStatus[2] > 0)
+      best3Dead = attemptTotalValue(Math.max(best3Dead, entry.deadliftKg[2]), roundAttemptsTotal);
   }
 
   // If there was no attempted success for a single lift, return zero.
@@ -235,10 +264,10 @@ export const getBest3DeadliftKg = (entry: Entry): number => {
 };
 
 // The Total is the sum of best of the first 3 attempts of each lift.
-export const getFinalTotalKg = (entry: Entry): number => {
-  const best3Squat = getBest3SquatKg(entry);
-  const best3Bench = getBest3BenchKg(entry);
-  const best3Dead = getBest3DeadliftKg(entry);
+export const getFinalTotalKg = (entry: Entry, roundAttemptsTotal: boolean): number => {
+  const best3Squat = attemptTotalValue(getBest3SquatKg(entry), roundAttemptsTotal);
+  const best3Bench = attemptTotalValue(getBest3BenchKg(entry), roundAttemptsTotal);
+  const best3Dead = attemptTotalValue(getBest3DeadliftKg(entry), roundAttemptsTotal);
 
   // If there was no attempted success for a single lift, return zero.
   if (best3Squat === 0 && entry.squatStatus[0] === -1) return 0.0;
@@ -249,22 +278,22 @@ export const getFinalTotalKg = (entry: Entry): number => {
 };
 
 // Restricts the total calculation to just for the specified Event.
-export const getFinalEventTotalKg = (entry: Entry, event: Event): number => {
+export const getFinalEventTotalKg = (entry: Entry, event: Event, roundAttemptsTotal: boolean): number => {
   let best3Squat = 0.0;
   if (event.includes("S")) {
-    best3Squat = getBest3SquatKg(entry);
+    best3Squat = attemptTotalValue(getBest3SquatKg(entry), roundAttemptsTotal);
     if (best3Squat === 0) return 0.0;
   }
 
   let best3Bench = 0.0;
   if (event.includes("B")) {
-    best3Bench = getBest3BenchKg(entry);
+    best3Bench = attemptTotalValue(getBest3BenchKg(entry), roundAttemptsTotal);
     if (best3Bench === 0) return 0.0;
   }
 
   let best3Dead = 0.0;
   if (event.includes("D")) {
-    best3Dead = getBest3DeadliftKg(entry);
+    best3Dead = attemptTotalValue(getBest3DeadliftKg(entry), roundAttemptsTotal);
     if (best3Dead === 0) return 0.0;
   }
 

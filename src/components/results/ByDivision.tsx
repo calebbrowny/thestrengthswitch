@@ -50,6 +50,7 @@ interface StateProps {
   formula: Formula;
   combineSleevesAndWraps: boolean;
   combineSingleAndMulti: boolean;
+  roundAttemptsTotal: boolean;
   lengthDays: number;
   weightClassesKgMen: ReadonlyArray<number>;
   weightClassesKgWomen: ReadonlyArray<number>;
@@ -85,7 +86,7 @@ class ByDivision extends React.Component<Props> {
 
     // Skip DQ'd lifters. Meet directors have reported that it's embarrassing
     // to the DQ'd lifter to have that projected.
-    const totalKg = getFinalEventTotalKg(entry, category.event);
+    const totalKg = getFinalEventTotalKg(entry, category.event, this.props.roundAttemptsTotal);
     if (totalKg === 0) return null;
 
     const inKg = this.props.inKg;
@@ -253,7 +254,8 @@ class ByDivision extends React.Component<Props> {
       this.props.weightClassesKgWomen,
       this.props.weightClassesKgMx,
       this.props.combineSleevesAndWraps,
-      this.props.combineSingleAndMulti
+      this.props.combineSingleAndMulti,
+      this.props.roundAttemptsTotal
     );
 
     const categoryCards = [];
@@ -282,6 +284,7 @@ const mapStateToProps = (state: GlobalState, ownProps: OwnProps): StateProps => 
     formula: state.meet.formula,
     combineSleevesAndWraps: state.meet.combineSleevesAndWraps,
     combineSingleAndMulti: state.meet.combineSingleAndMulti,
+    roundAttemptsTotal: state.meet.roundAttemptsTotal,
     lengthDays: state.meet.lengthDays,
     weightClassesKgMen: state.meet.weightClassesKgMen,
     weightClassesKgWomen: state.meet.weightClassesKgWomen,

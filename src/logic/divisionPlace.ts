@@ -124,7 +124,12 @@ const getLastSuccessfulAttempt = (lift: Lift, entry: Entry): number => {
 
 // Returns a copy of the entries array sorted by Place.
 // All entries are assumed to be part of the same category.
-const sortByPlaceInCategory = (entries: ReadonlyArray<Entry>, category: Category, type: ResultsType): Array<Entry> => {
+const sortByPlaceInCategory = (
+  entries: ReadonlyArray<Entry>,
+  category: Category,
+  type: ResultsType,
+  roundAttemptsTotal: boolean
+): Array<Entry> => {
   const event = category.event;
 
   // Clone the entries array to avoid modifying the original.
@@ -141,12 +146,12 @@ const sortByPlaceInCategory = (entries: ReadonlyArray<Entry>, category: Category
 
     // First sort by Total, higher sorting lower.
     if (type === "Projected") {
-      aTotal = getProjectedEventTotalKg(a, event);
-      const bTotal = getProjectedEventTotalKg(b, event);
+      aTotal = getProjectedEventTotalKg(a, event, roundAttemptsTotal);
+      const bTotal = getProjectedEventTotalKg(b, event, roundAttemptsTotal);
       if (aTotal !== bTotal) return bTotal - aTotal;
     } else if (type === "Final") {
-      aTotal = getFinalEventTotalKg(a, event);
-      const bTotal = getFinalEventTotalKg(b, event);
+      aTotal = getFinalEventTotalKg(a, event, roundAttemptsTotal);
+      const bTotal = getFinalEventTotalKg(b, event, roundAttemptsTotal);
       if (aTotal !== bTotal) return bTotal - aTotal;
     }
 
@@ -293,7 +298,8 @@ const getAllResults = (
   weightClassesKgMx: ReadonlyArray<number>,
   combineSleevesAndWraps: boolean,
   combineSingleAndMulti: boolean,
-  type: ResultsType
+  type: ResultsType,
+  roundAttemptsTotal: boolean
 ): Array<CategoryResults> => {
   // Generate a map from category to the entries within that category.
   // The map is populated by iterating over each entry and having the entry
@@ -343,7 +349,7 @@ const getAllResults = (
   const results = [];
   for (const [key, catEntries] of categoryMap) {
     const category = keyToCategory(key);
-    const orderedEntries = sortByPlaceInCategory(catEntries, category, type);
+    const orderedEntries = sortByPlaceInCategory(catEntries, category, type, roundAttemptsTotal);
     results.push({ category, orderedEntries });
   }
 
@@ -357,7 +363,8 @@ export const getProjectedResults = (
   weightClassesKgWomen: ReadonlyArray<number>,
   weightClassesKgMx: ReadonlyArray<number>,
   combineSleevesAndWraps: boolean,
-  combineSingleAndMulti: boolean
+  combineSingleAndMulti: boolean,
+  roundAttemptsTotal: boolean
 ): Array<CategoryResults> => {
   return getAllResults(
     entries,
@@ -366,7 +373,8 @@ export const getProjectedResults = (
     weightClassesKgMx,
     combineSleevesAndWraps,
     combineSingleAndMulti,
-    "Projected"
+    "Projected",
+    roundAttemptsTotal
   );
 };
 
@@ -376,7 +384,8 @@ export const getFinalResults = (
   weightClassesKgWomen: ReadonlyArray<number>,
   weightClassesKgMx: ReadonlyArray<number>,
   combineSleevesAndWraps: boolean,
-  combineSingleAndMulti: boolean
+  combineSingleAndMulti: boolean,
+  roundAttemptsTotal: boolean
 ): Array<CategoryResults> => {
   return getAllResults(
     entries,
@@ -385,6 +394,7 @@ export const getFinalResults = (
     weightClassesKgMx,
     combineSleevesAndWraps,
     combineSingleAndMulti,
-    "Final"
+    "Final",
+    roundAttemptsTotal
   );
 };

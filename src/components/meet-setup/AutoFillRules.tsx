@@ -100,6 +100,7 @@ const traditionalDefaults: Partial<MeetState> = {
   combineSleevesAndWraps: false,
   combineSingleAndMulti: false,
   allow4thAttempts: true,
+  roundAttemptsTotal: false,
 };
 
 const _365strongDefaults: Partial<MeetState> = {
@@ -144,6 +145,7 @@ const _365strongDefaults: Partial<MeetState> = {
   combineSleevesAndWraps: false,
   combineSingleAndMulti: false,
   allow4thAttempts: true,
+  roundAttemptsTotal: false,
 };
 
 const bpDefaults: Partial<MeetState> = {
@@ -193,69 +195,94 @@ const bpDefaults: Partial<MeetState> = {
   combineSleevesAndWraps: false,
   combineSingleAndMulti: false,
   allow4thAttempts: false,
+  roundAttemptsTotal: false,
 };
 
 const gpcDefaults: Partial<MeetState> = {
   divisions: [
     "F-JE",
+    "F-JF8",
     "F-JR",
     "F-M1E",
+    "F-M1F8",
     "F-M1R",
     "F-M2E",
+    "F-M2F8",
     "F-M2R",
     "F-M3E",
+    "F-M3F8",
     "F-M3R",
     "F-M4E",
+    "F-M4F8",
     "F-M4R",
     "F-M5E",
+    "F-M5F8",
     "F-M5R",
     "F-M6E",
+    "F-M6F8",
     "F-M6R",
     "F-M7E",
+    "F-M7F8",
     "F-M7R",
     "F-M8E",
+    "F-M8F8",
     "F-M8R",
     "F-M9E",
+    "F-M9F8",
     "F-M9R",
     "F-OE",
+    "F-OF8",
     "F-OR",
-    "F-SME",
-    "F-SMR",
     "F-T1E",
+    "F-T1F8",
     "F-T1R",
     "F-T2E",
+    "F-T2F8",
     "F-T2R",
     "F-T3E",
+    "F-T3F8",
     "F-T3R",
     "M-JE",
+    "M-JF8",
     "M-JR",
     "M-M1E",
+    "M-M1F8",
     "M-M1R",
     "M-M2E",
+    "M-M2F8",
     "M-M2R",
     "M-M3E",
+    "M-M3F8",
     "M-M3R",
     "M-M4E",
+    "M-M4F8",
     "M-M4R",
     "M-M5E",
+    "M-M5F8",
     "M-M5R",
     "M-M6E",
+    "M-M6F8",
     "M-M6R",
     "M-M7E",
+    "M-M7F8",
     "M-M7R",
     "M-M8E",
+    "M-M8F8",
     "M-M8R",
     "M-M9E",
+    "M-M9F8",
     "M-M9R",
     "M-OE",
+    "M-OF8",
     "M-OR",
-    "M-SME",
-    "M-SMR",
     "M-T1E",
+    "M-T1F8",
     "M-T1R",
     "M-T2E",
+    "M-T2F8",
     "M-T2R",
     "M-T3E",
+    "M-T3F8",
     "M-T3R",
   ],
   weightClassesKgMen: [56, 60, 67.5, 75, 82.5, 90, 100, 110, 125, 140],
@@ -266,6 +293,7 @@ const gpcDefaults: Partial<MeetState> = {
   combineSleevesAndWraps: true,
   combineSingleAndMulti: true,
   allow4thAttempts: true,
+  roundAttemptsTotal: true,
 };
 
 const rpsDefaults: Partial<MeetState> = {
@@ -590,6 +618,7 @@ const rpsDefaults: Partial<MeetState> = {
   combineSleevesAndWraps: true,
   combineSingleAndMulti: false,
   allow4thAttempts: true,
+  roundAttemptsTotal: false,
 };
 
 const spfDefaults: Partial<MeetState> = {
@@ -621,6 +650,7 @@ const spfDefaults: Partial<MeetState> = {
   combineSleevesAndWraps: false,
   combineSingleAndMulti: false,
   allow4thAttempts: true,
+  roundAttemptsTotal: false,
 };
 
 const upaDefaults: Partial<MeetState> = {
@@ -850,6 +880,7 @@ const upaDefaults: Partial<MeetState> = {
   combineSleevesAndWraps: true,
   combineSingleAndMulti: true,
   allow4thAttempts: true,
+  roundAttemptsTotal: false,
 };
 
 const usaplDefaults: Partial<MeetState> = {
@@ -951,6 +982,7 @@ const usaplDefaults: Partial<MeetState> = {
   combineSleevesAndWraps: false,
   combineSingleAndMulti: false,
   allow4thAttempts: false,
+  roundAttemptsTotal: false,
 };
 
 const uspaDefaults: Partial<MeetState> = {
@@ -980,6 +1012,7 @@ const uspaDefaults: Partial<MeetState> = {
   combineSleevesAndWraps: false,
   combineSingleAndMulti: false,
   allow4thAttempts: true,
+  roundAttemptsTotal: false,
 };
 
 const uspcDefaults: Partial<MeetState> = {
@@ -1009,6 +1042,7 @@ const uspcDefaults: Partial<MeetState> = {
   combineSleevesAndWraps: false,
   combineSingleAndMulti: false,
   allow4thAttempts: true,
+  roundAttemptsTotal: false,
 };
 
 const wabdlDefaults: Partial<MeetState> = {
@@ -1038,6 +1072,7 @@ const wabdlDefaults: Partial<MeetState> = {
   combineSleevesAndWraps: false,
   combineSingleAndMulti: false,
   allow4thAttempts: true,
+  roundAttemptsTotal: false,
 };
 
 const wpDefaults: Partial<MeetState> = {
@@ -1064,6 +1099,7 @@ const wpDefaults: Partial<MeetState> = {
   combineSleevesAndWraps: false,
   combineSingleAndMulti: false,
   allow4thAttempts: false,
+  roundAttemptsTotal: false,
 };
 
 const wpcDefaults: Partial<MeetState> = {
@@ -1394,6 +1430,7 @@ const wpcDefaults: Partial<MeetState> = {
   combineSleevesAndWraps: true,
   combineSingleAndMulti: true,
   allow4thAttempts: true,
+  roundAttemptsTotal: true,
 };
 
 const wppoDefaults: Partial<MeetState> = {
@@ -1406,7 +1443,7 @@ const wppoDefaults: Partial<MeetState> = {
   combineSleevesAndWraps: false,
   combineSingleAndMulti: false,
   allow4thAttempts: true,
-
+  roundAttemptsTotal: false,
   showAlternateUnits: false,
 };
 
@@ -1438,6 +1475,7 @@ const wrpfDefaults: Partial<MeetState> = {
   combineSleevesAndWraps: false,
   combineSingleAndMulti: false,
   allow4thAttempts: true,
+  roundAttemptsTotal: false,
 };
 
 class AutoFillRules extends React.Component<Props, InternalState> {
