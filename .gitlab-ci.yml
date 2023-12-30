@@ -24,6 +24,16 @@ lint:
   script:
     - yarn run lint
 
+include:
+  - template: Security/Dependency-Scanning.gitlab-ci.yml
+
+# Override the dependency scanning job.
+gemnasium-dependency_scanning:
+  tags: [ saas-linux-large-amd64 ]
+  rules:
+    - if: $CI_COMMIT_BRANCH == "main"
+    - if: $CI_MERGE_REQUEST_IID
+
 pages:
   stage: deploy
   before_script:
