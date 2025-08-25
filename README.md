@@ -58,6 +58,11 @@ Translations are handled using `react-intl`. They work by using `FormattedMessag
 
 Running `yarn manage:translations` will read through the codebase for uses of `FormattedMessage` and extract translatable entries into JSON in `src/translations/`.
 
+## How to contribute to the project
+
+1. Fork the project to your Gitlab Account
+2. Raise an MR into `openpowerlifting/openlifter:`
+
 ## Release instructions
 
 Preparing an official release involves a few temporary modifications.

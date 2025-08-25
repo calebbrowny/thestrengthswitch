@@ -33,6 +33,7 @@ const defaultBarAndCollarsWeightLbs = 45; // Assuming plastic collars.
 // Default kg plates, allowing for increments of 0.5kg.
 const defaultPlatesKg: ReadonlyArray<Plate> = [
   { weightKg: 50, pairCount: 0, color: PlateColors.PLATE_DEFAULT_GREEN },
+  { weightKg: 45, pairCount: 0, color: PlateColors.PLATE_DEFAULT_YELLOW },
   { weightKg: 25, pairCount: 8, color: PlateColors.PLATE_DEFAULT_RED },
   { weightKg: 20, pairCount: 1, color: PlateColors.PLATE_DEFAULT_BLUE },
   { weightKg: 15, pairCount: 1, color: PlateColors.PLATE_DEFAULT_YELLOW },
