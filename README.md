@@ -62,7 +62,7 @@ Running `yarn manage:translations` will read through the codebase for uses of `F
 
 Preparing an official release involves a few temporary modifications.
 
-Official builds are permanently stored at https://www.openlifter.com/releases/ in a subdirectory with the same name as the version number. In the examples below, the version being released is `x.y`.
+Official builds are permanently stored at https://www.openlifter.com/en/releases/ in a subdirectory with the same name as the version number. In the examples below, the version being released is `x.y`.
 
 1. Edit `package.json` to set the `version`, `homepage`, and `router_basename` variables. These are used by the `.env` file to create JS environment variables. In our example, set `"version": "x.y"`, `"homepage": "https://www.openlifter.com/releases/x.y/"`, and `"router_basename": "/releases/x.y/"`.
 2. Edit `src/versions.js` to fix the `releaseDate` using ISO-8601 notation (YYYY-MM-DD). Hopefully in the future we can just automate this, but I couldn't think of a platform-independent way at this hour.
