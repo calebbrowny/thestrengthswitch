@@ -52,6 +52,7 @@ import ru from "date-fns/locale/ru";
 import tr from "date-fns/locale/tr";
 import uk from "date-fns/locale/uk";
 import zh_CN from "date-fns/locale/zh-CN";
+import fi from "date-fns/locale/fi";
 
 // Register the date-fns/locales with the DatePicker.
 registerLocale("de", de);
@@ -69,6 +70,7 @@ registerLocale("ru", ru);
 registerLocale("tr", tr);
 registerLocale("uk", uk);
 registerLocale("zh-Hans", zh_CN);
+registerLocale("fi", fi);
 
 interface StateProps {
   date: string;

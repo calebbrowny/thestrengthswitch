@@ -86,6 +86,9 @@ const languageOptions = [
   <option key="zh-Hans" value="zh-Hans">
     简体中文 (zh-Hans)
   </option>,
+  <option key="fi" value="fi">
+    Suomi (fi)
+  </option>,
 ];
 
 class LanguageSelector extends React.Component<Props> {
