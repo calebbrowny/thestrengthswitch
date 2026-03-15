@@ -169,7 +169,7 @@ const Scoreboard: React.FC = () => {
       </div>
 
       <div style={{ padding: '12px 16px', color: '#4b5563', fontSize: 12 }}>
-        Realtime results · TheStrengthSwitch · Powered by OpenLifter
+        Realtime results · TheStrengthSwitch
       </div>
     </div>
   )

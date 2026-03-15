@@ -29,6 +29,7 @@ export const newDefaultEntry = (id: number): Entry => {
   return {
     // Bookkeeping internal information for OpenLifter.
     id: id, // The global unique ID of this registration.
+    supabaseId: null, // Set after INSERT into Supabase lifters table.
 
     // Information about when the lifter is scheduled to lift.
     day: 1, // The day on which the lifter is lifting.

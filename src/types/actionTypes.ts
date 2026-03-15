@@ -203,3 +203,12 @@ export interface SetTableInfoAction {
   readonly type: "SET_TABLE_INFO";
   readonly changes: Partial<LiftingState>;
 }
+
+//////////////////////////////////////////////////////////
+// Supabase Actions.
+//////////////////////////////////////////////////////////
+
+export interface SetSupabaseIdAction {
+  readonly type: "SET_SUPABASE_ID";
+  readonly supabaseId: string;
+}

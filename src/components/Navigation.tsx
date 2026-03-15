@@ -32,7 +32,9 @@ const Navigation = () => {
   return (
     <Navbar sticky="top" bg="dark" variant="dark" expand="lg">
       <Navbar.Brand>
-        <img alt="OpenLifter" src="openlifter-white.svg" height="20" />
+        <span style={{ color: '#f59e0b', fontWeight: 700, fontFamily: 'DM Mono, monospace', fontSize: 18 }}>
+          TheStrengthSwitch
+        </span>
       </Navbar.Brand>
 
       {/* Navbar uses Toggle and Collapse to automatically create a hamburger menu

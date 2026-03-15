@@ -20,7 +20,7 @@ import { localDateToIso8601 } from "../logic/date";
 import { kg2lbs, lbs2kg, displayWeight } from "../logic/units";
 import { PlateColors } from "../constants/plateColors";
 
-import { MeetSetupAction, OverwriteStoreAction } from "../types/actionTypes";
+import { MeetSetupAction, OverwriteStoreAction, SetSupabaseIdAction } from "../types/actionTypes";
 import { Language, Plate } from "../types/dataTypes";
 import { MeetState } from "../types/stateTypes";
 import { checkExhausted } from "../types/utils";
@@ -63,6 +63,9 @@ const defaultPlatesLbs: ReadonlyArray<Plate> = [
 ];
 
 const initialState: MeetState = {
+  // Supabase integration.
+  supabaseId: null,
+
   // Sanction information.
   name: "",
   country: "",
@@ -150,7 +153,7 @@ export const getWeightClassLbsStr = (classes: ReadonlyArray<number>, bodyweightK
   return wtclsStrKg2Lbs(String(classes[classes.length - 1])) + "+";
 };
 
-type Action = MeetSetupAction | OverwriteStoreAction;
+type Action = MeetSetupAction | OverwriteStoreAction | SetSupabaseIdAction;
 
 export default function meetReducer(state: MeetState = initialState, action: Action): MeetState {
   switch (action.type) {
@@ -261,6 +264,9 @@ export default function meetReducer(state: MeetState = initialState, action: Act
       const newState = Object.assign({}, state);
       return Object.assign(newState, changes);
     }
+
+    case "SET_SUPABASE_ID":
+      return { ...state, supabaseId: action.supabaseId };
 
     case "OVERWRITE_STORE":
       return action.store.meet;

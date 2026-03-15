@@ -37,20 +37,45 @@ import Navigation from "./components/Navigation";
 import Director from "./pages/Director";
 import Judge from "./pages/Judge";
 import Scoreboard from "./pages/Scoreboard";
+import MeetsList from "./pages/MeetsList";
+import CreateMeet from "./pages/CreateMeet";
 import OverlayAttempt from "./pages/overlays/OverlayAttempt";
 import OverlayScoreboard from "./pages/overlays/OverlayScoreboard";
 import OverlayResults from "./pages/overlays/OverlayResults";
+import PasswordGate from "./components/PasswordGate";
+import { useParams } from "react-router-dom";
 
 import configureStore from "./store";
 
 import { getDefaultLanguage } from "./logic/strings";
+
+// Password-gated director page
+const DirectorWithGate: React.FC = () => {
+  const { meetId } = useParams<{ meetId: string }>();
+  return (
+    <PasswordGate meetId={meetId ?? ""}>
+      <Director />
+    </PasswordGate>
+  );
+};
+
+// Password-gated judge page
+const JudgeWithGate: React.FC = () => {
+  const { meetId } = useParams<{ meetId: string }>();
+  return (
+    <PasswordGate meetId={meetId ?? ""}>
+      <Judge />
+    </PasswordGate>
+  );
+};
 
 // Routes that include the Navigation bar
 const AppWithNav: React.FC = () => (
   <div>
     <Navigation />
     <Routes>
-      <Route path="/" element={<RootContainer />} />
+      <Route path="/" element={<MeetsList />} />
+      <Route path="/meets/new" element={<CreateMeet />} />
       <Route path="/meet-setup" element={<MeetSetupContainer />} />
       <Route path="/registration" element={<RegistrationContainer />} />
       <Route path="/weigh-ins" element={<WeighinsContainer />} />
@@ -59,7 +84,7 @@ const AppWithNav: React.FC = () => (
       <Route path="/results" element={<ResultsContainer />} />
       <Route path="/debug" element={<DebugContainer />} />
       <Route path="/about" element={<AboutContainer />} />
-      <Route path="/meet/:meetId/director" element={<Director />} />
+      <Route path="/meet/:meetId/director" element={<DirectorWithGate />} />
       <Route path="/meet/:meetId/scoreboard" element={<Scoreboard />} />
     </Routes>
   </div>
@@ -79,8 +104,8 @@ class App extends React.Component {
                 <Route path="/overlay/:meetId/attempt" element={<OverlayAttempt />} />
                 <Route path="/overlay/:meetId/scoreboard" element={<OverlayScoreboard />} />
                 <Route path="/overlay/:meetId/results" element={<OverlayResults />} />
-                {/* Judge PWA routes — no navigation, full-screen */}
-                <Route path="/judge/:meetId/:position" element={<Judge />} />
+                {/* Judge PWA routes — no navigation, full-screen, password-gated */}
+                <Route path="/judge/:meetId/:position" element={<JudgeWithGate />} />
                 {/* All other routes include the Navigation bar */}
                 <Route path="/*" element={<AppWithNav />} />
               </Routes>

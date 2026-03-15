@@ -51,6 +51,9 @@ export type MeetState = {
   readonly allow4thAttempts: boolean;
   readonly roundTotalsDown: boolean;
 
+  // Supabase integration.
+  readonly supabaseId: string | null;
+
   // Weights and Loading Setup.
   readonly inKg: boolean;
   readonly squatBarAndCollarsWeightKg: number;

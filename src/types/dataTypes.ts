@@ -60,6 +60,7 @@ export type FieldStatus = "squatStatus" | "benchStatus" | "deadliftStatus";
 
 export type Entry = {
   id: number;
+  supabaseId: string | null;
   day: number;
   platform: number;
   flight: Flight;
