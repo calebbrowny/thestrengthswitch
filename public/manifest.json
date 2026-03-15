@@ -1,15 +1,17 @@
 {
-  "short_name": "OpenLifter",
-  "name": "OpenLifter",
+  "name": "TheStrengthSwitch Judge",
+  "short_name": "TSS Judge",
+  "description": "Powerlifting judge decision panel and meet management",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0d0d0d",
+  "theme_color": "#0d0d0d",
+  "orientation": "any",
   "icons": [
     {
-      "src": "favicon.ico",
+      "src": "/favicon.ico",
       "sizes": "64x64 32x32 24x24 16x16",
       "type": "image/x-icon"
     }
-  ],
-  "start_url": ".",
-  "display": "standalone",
-  "theme_color": "#000000",
-  "background_color": "#ffffff"
+  ]
 }

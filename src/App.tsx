@@ -34,40 +34,56 @@ import DebugContainer from "./containers/DebugContainer";
 import AboutContainer from "./containers/AboutContainer";
 import Navigation from "./components/Navigation";
 
+import Director from "./pages/Director";
+import Judge from "./pages/Judge";
+import Scoreboard from "./pages/Scoreboard";
+import OverlayAttempt from "./pages/overlays/OverlayAttempt";
+import OverlayScoreboard from "./pages/overlays/OverlayScoreboard";
+import OverlayResults from "./pages/overlays/OverlayResults";
+
 import configureStore from "./store";
 
 import { getDefaultLanguage } from "./logic/strings";
+
+// Routes that include the Navigation bar
+const AppWithNav: React.FC = () => (
+  <div>
+    <Navigation />
+    <Routes>
+      <Route path="/" element={<RootContainer />} />
+      <Route path="/meet-setup" element={<MeetSetupContainer />} />
+      <Route path="/registration" element={<RegistrationContainer />} />
+      <Route path="/weigh-ins" element={<WeighinsContainer />} />
+      <Route path="/flight-order" element={<FlightOrderContainer />} />
+      <Route path="/lifting" element={<LiftingContainer />} />
+      <Route path="/results" element={<ResultsContainer />} />
+      <Route path="/debug" element={<DebugContainer />} />
+      <Route path="/about" element={<AboutContainer />} />
+      <Route path="/meet/:meetId/director" element={<Director />} />
+      <Route path="/meet/:meetId/scoreboard" element={<Scoreboard />} />
+    </Routes>
+  </div>
+);
 
 class App extends React.Component {
   render() {
     const { store, persistor } = configureStore({ language: getDefaultLanguage() });
 
     return (
-      // Provider is a React component from the react-redux library.
-      // Its purpose is to "provide" the given store to its child components.
-      // Because the Provider wraps the whole App here, the store is global state.
-      //
-      // Switch iterates over its children (Routes) and renders the first one that matches the current path name
-      //
-      // Route takes a path and a component, and renders the given component if the current path matches the specified path.
       <Provider store={store}>
         <PersistGate loading={null} persistor={persistor}>
           <OpenLifterIntlProvider>
-            <BrowserRouter basename={process.env.REACT_APP_ROUTER_BASENAME}>
-              <div>
-                <Navigation />
-                <Routes>
-                  <Route path="/" element={<RootContainer />} />
-                  <Route path="/meet-setup" element={<MeetSetupContainer />} />
-                  <Route path="/registration" element={<RegistrationContainer />} />
-                  <Route path="/weigh-ins" element={<WeighinsContainer />} />
-                  <Route path="/flight-order" element={<FlightOrderContainer />} />
-                  <Route path="/lifting" element={<LiftingContainer />} />
-                  <Route path="/results" element={<ResultsContainer />} />
-                  <Route path="/debug" element={<DebugContainer />} />
-                  <Route path="/about" element={<AboutContainer />} />
-                </Routes>
-              </div>
+            <BrowserRouter basename={import.meta.env.VITE_ROUTER_BASENAME}>
+              <Routes>
+                {/* Overlay routes — no navigation, transparent background */}
+                <Route path="/overlay/:meetId/attempt" element={<OverlayAttempt />} />
+                <Route path="/overlay/:meetId/scoreboard" element={<OverlayScoreboard />} />
+                <Route path="/overlay/:meetId/results" element={<OverlayResults />} />
+                {/* Judge PWA routes — no navigation, full-screen */}
+                <Route path="/judge/:meetId/:position" element={<Judge />} />
+                {/* All other routes include the Navigation bar */}
+                <Route path="/*" element={<AppWithNav />} />
+              </Routes>
             </BrowserRouter>
           </OpenLifterIntlProvider>
         </PersistGate>
