@@ -11,6 +11,7 @@
     "@fortawesome/fontawesome-svg-core": "^6.5.1",
     "@fortawesome/free-solid-svg-icons": "^6.5.1",
     "@fortawesome/react-fontawesome": "^0.2.0",
+    "@supabase/supabase-js": "^2.99.1",
     "@tauri-apps/api": "^1.0.0-beta.1",
     "@tauri-apps/cli": "^1.0.0-beta.2",
     "cross-env": "^7.0.3",
@@ -29,17 +30,17 @@
     "redux": "^4.2.1",
     "redux-persist": "^6.0.0",
     "redux-thunk": "^2.4.2",
-    "sass": "^1.45.0"
+    "sass": "^1.98.0"
   },
   "main": "public/electron.js",
   "scripts": {
-    "start": "react-scripts --openssl-legacy-provider start",
-    "build": "CI=false react-scripts --openssl-legacy-provider build",
-    "test": "react-scripts test",
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "start": "vite",
     "lint": "eslint --ext .js,.jsx,.ts,.tsx src/",
     "lint-fix": "eslint --fix --ext .js,.jsx,.ts,.tsx src/",
-    "eject": "react-scripts eject",
-    "electron-dev": "concurrently \"BROWSER=none yarn start\" \"wait-on http://127.0.0.1:3000 && electron .\"",
+    "electron-dev": "concurrently \"BROWSER=none yarn dev\" \"wait-on http://127.0.0.1:3000 && electron .\"",
     "electron-pack": "build -c.extraMetadata.main=build/electron.js",
     "preelectron-pack": "yarn build",
     "manage:translations": "node ./src/translations/manage.js"
@@ -67,6 +68,7 @@
     "@types/redux-mock-store": "^1.0.6",
     "@typescript-eslint/eslint-plugin": "^6.16.0",
     "@typescript-eslint/parser": "^6.16.0",
+    "@vitejs/plugin-react": "^6.0.1",
     "bootstrap": "4.5",
     "concurrently": "^8.2.2",
     "electron": "^28.1",
@@ -83,6 +85,7 @@
     "rimraf": "^5.0.5",
     "typescript": "^5.3.3",
     "typescript-react-intl": "^0.4.0",
+    "vite": "^8.0.0",
     "wait-on": "^7.2.0"
   }
 }
